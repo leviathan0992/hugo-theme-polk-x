@@ -17,7 +17,9 @@ We rewrite it to:
   {{- $out = replaceRE "</ul>\\s*</nav>" "</ol>" $out -}}
   {{- $out = replace $out "<ul>" "<ol class=\"toc-child\">" -}}
   {{- $out = replace $out "</ul>" "</ol>" -}}
-  {{- $out | safeHTML -}}
+  <nav class="toc-box" aria-label="目录">
+    {{ $out | safeHTML }}
+  </nav>
 {{- end -}}
 
 

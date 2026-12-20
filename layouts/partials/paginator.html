@@ -2,7 +2,7 @@
 {{- if and $p (gt $p.TotalPages 1) -}}
   <nav class="page-nav">
     {{- if $p.HasPrev -}}
-      <a class="prev" href="{{ $p.Prev.URL }}">Prev</a>
+      <a class="prev" href="{{ $p.Prev.URL }}">上一页</a>
     {{- end -}}
 
     {{- range $p.Pagers -}}
@@ -14,7 +14,7 @@
     {{- end -}}
 
     {{- if $p.HasNext -}}
-      <a class="next" href="{{ $p.Next.URL }}">Next</a>
+      <a class="next" href="{{ $p.Next.URL }}">下一页</a>
     {{- end -}}
   </nav>
 {{- end -}}

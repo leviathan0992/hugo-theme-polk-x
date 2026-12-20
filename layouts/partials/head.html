@@ -1,6 +1,5 @@
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 
   {{- $separator := printf " %s " (.Site.Params.separator | default "-") -}}
   {{- $title := .Site.Title -}}
@@ -10,31 +9,15 @@
   {{- if and (not .IsHome) .Title -}}
     {{- $title = printf "%s%s%s" .Title $separator .Site.Title -}}
   {{- end -}}
+  {{- if eq .Kind "404" -}}
+    {{- $title = printf "页面不存在%s%s" $separator .Site.Title -}}
+  {{- end -}}
 
   <title>{{ $title }}</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <script>
-    (() => {
-      const storageKey = 'theme';
-      let saved = null;
-      try {
-        saved = localStorage.getItem(storageKey);
-      } catch {}
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (saved === 'system') {
-        try {
-          localStorage.removeItem(storageKey);
-        } catch {}
-        saved = null;
-      }
-      if (saved !== 'dark' && saved !== 'light') saved = null;
-
-      const theme = saved ? saved : prefersDark ? 'dark' : 'light';
-      document.documentElement.dataset.themePref = saved ? theme : 'system';
-      document.documentElement.dataset.theme = theme;
-    })();
-  </script>
+  {{- $themeInit := resources.Get "js/theme-init.js" | minify | fingerprint }}
+  <script src="{{ $themeInit.RelPermalink }}" integrity="{{ $themeInit.Data.Integrity }}"></script>
 
   {{- $keywords := .Site.Params.keywords -}}
   {{- with .Params.tags -}}
@@ -46,9 +29,48 @@
   {{- end -}}
   <meta name="keywords" content="{{ $keywords }}">
 
-  {{- with .Site.Params.description -}}
-  <meta name="description" content="{{ . }}">
+  {{- /* Page description: front matter > summary (posts) > site param */ -}}
+  {{- $desc := "" -}}
+  {{- if not .IsHome -}}
+    {{- with .Description -}}
+      {{- $desc = . -}}
+    {{- else -}}
+      {{- /* first substantial paragraph, skipping headings and version lists */ -}}
+      {{- range findRE `(?s)<p>.*?</p>` .Content -}}
+        {{- $t := . | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+        {{- if and (not $desc) (gt (strings.RuneCount $t) 40) -}}{{- $desc = truncate 120 $t -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
   {{- end -}}
+  {{- $desc = $desc | default (.Site.Params.description | default "") -}}
+  {{- with $desc }}
+  <meta name="description" content="{{ . }}">
+  {{- end }}
+  {{- $canonical := .Permalink -}}
+  {{- if in (slice "home" "section" "term") .Kind -}}
+    {{- /* Initialize once here so the list and canonical use the same page. */ -}}
+    {{- $pages := .Pages -}}
+    {{- if .IsHome }}{{ $pages = where .Site.RegularPages "Section" "posts" }}{{ end -}}
+    {{- $pager := .Paginate $pages.ByDate.Reverse -}}
+    {{- if gt $pager.PageNumber 1 }}{{ $canonical = $pager.URL | absURL }}{{ end -}}
+  {{- end }}
+  <link rel="canonical" href="{{ $canonical }}">
+
+  {{- /* Open Graph / Twitter: titled link cards when shared */}}
+  <meta property="og:site_name" content="{{ .Site.Title }}">
+  <meta property="og:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }}{{ end }}">
+  <meta property="og:url" content="{{ $canonical }}">
+  <meta property="og:locale" content="zh_CN">
+  {{- with $desc }}
+  <meta property="og:description" content="{{ . }}">
+  {{- end }}
+  {{- if and .IsPage (eq .Section "posts") }}
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
+  {{- else }}
+  <meta property="og:type" content="website">
+  {{- end }}
+  <meta name="twitter:card" content="summary">
 
   {{- with .Site.Params.favicon -}}
     {{- $href := . -}}
@@ -56,7 +78,8 @@
     {{- if not (or $url.Scheme $url.Host) -}}
       {{- $href = strings.TrimPrefix "/" . | relURL -}}
     {{- end -}}
-  <link rel="shortcut icon" type="image/x-icon" href="{{ $href }}">
+  <link rel="icon" type="image/png" href="{{ $href }}">
+  <link rel="apple-touch-icon" href="{{ $href }}">
   {{- end -}}
 
   {{- with .Site.Params.rss -}}
@@ -68,6 +91,6 @@
   <link rel="alternate" href="{{ $href }}" title="{{ $.Site.Title }}" type="application/atom+xml">
   {{- end -}}
 
-  {{- $css := resources.Get "css/style.css" | fingerprint }}
+  {{- $css := resources.Get "css/style.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 </head>

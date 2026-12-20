@@ -1,86 +1,37 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const storageKey = 'theme';
-  const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  const getSaved = () => {
-    let saved = null;
-    try {
-      saved = localStorage.getItem(storageKey);
-    } catch {}
-    if (saved === 'system') {
-      try {
-        localStorage.removeItem(storageKey);
-      } catch {}
-      return null;
-    }
-    return saved === 'dark' || saved === 'light' ? saved : null;
-  };
-
-  const getSystemTheme = () => (media && media.matches ? 'dark' : 'light');
-
-  const applyTheme = (theme, persist) => {
-    const next = theme === 'dark' ? 'dark' : 'light';
-    document.documentElement.dataset.theme = next;
-    document.documentElement.dataset.themePref = next;
-    if (persist) {
-      try {
-        localStorage.setItem(storageKey, next);
-      } catch {}
-    }
-  };
-
-  const applySystem = () => {
-    const theme = getSystemTheme();
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.dataset.themePref = 'system';
-  };
-
-  const updateThemeToggle = () => {
-    const button = document.getElementById('theme-toggle');
+  const { dataset } = document.documentElement;
+  const button = document.getElementById('theme-toggle');
+  const updateToggle = () => {
     if (!button) return;
-    const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-    const isDark = current === 'dark';
-    /* Icon visibility is handled in CSS via html[data-theme] */
-    button.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-    button.setAttribute('aria-label', `Theme: ${current} (click to switch)`);
+    button.setAttribute('aria-pressed', String(dataset.theme === 'dark'));
+    button.setAttribute('aria-label', `Theme: ${dataset.theme} (click to switch)`);
   };
 
-  const toggleButton = document.getElementById('theme-toggle');
-  if (toggleButton) {
-    toggleButton.addEventListener('click', () => {
-      const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-      const next = current === 'dark' ? 'light' : 'dark';
-      applyTheme(next, true);
-      updateThemeToggle();
+  if (button) {
+    button.addEventListener('click', () => {
+      dataset.theme = dataset.theme === 'dark' ? 'light' : 'dark';
+      dataset.themePref = dataset.theme;
+      try {
+        localStorage.setItem('theme', dataset.theme);
+      } catch {}
+      updateToggle();
     });
   }
 
-  if (media) {
+  if (!dataset.themePref) dataset.themePref = 'system';
+  if (window.matchMedia && dataset.themePref === 'system') {
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
     const onChange = () => {
-      if (getSaved()) return;
-      applySystem();
-      updateThemeToggle();
+      if (dataset.themePref !== 'system') return;
+      dataset.theme = media.matches ? 'dark' : 'light';
+      updateToggle();
     };
-    if (typeof media.addEventListener === 'function') {
-      media.addEventListener('change', onChange);
-    } else if (typeof media.addListener === 'function') {
-      media.addListener(onChange);
-    }
-  }
-
-  const saved = getSaved();
-  if (saved) {
-    applyTheme(saved, false);
+    if (media.addEventListener) media.addEventListener('change', onChange);
+    else if (media.addListener) media.addListener(onChange);
+    onChange();
   } else {
-    applySystem();
+    updateToggle();
   }
-  updateThemeToggle();
-
-  document.querySelectorAll('img').forEach((img) => {
-    if (!img.hasAttribute('loading')) {
-      img.setAttribute('loading', 'lazy');
-    }
-    img.setAttribute('decoding', 'async');
-  });
 
   const copyText = (text) => {
     if (navigator.clipboard && window.isSecureContext) {
@@ -112,25 +63,46 @@ document.addEventListener('DOMContentLoaded', () => {
     wrap.appendChild(pre);
   });
 
+  const languages = new Map([
+    ['c', 'C'], ['cpp', 'C++'], ['c++', 'C++'], ['sql', 'SQL'], ['go', 'Go'],
+    ['shell', 'Shell'], ['bash', 'Bash'], ['clojure', 'Clojure'], ['python', 'Python'],
+  ]);
   document.querySelectorAll('.post .highlight, .post .code-wrap').forEach((block) => {
     const code = block.querySelector('pre code') || block.querySelector('pre');
     if (!code) return;
+    const tools = document.createElement('div');
+    tools.className = 'code-tools';
+    const lang = (code.dataset.lang || '').trim().toLowerCase();
+    if (lang && lang !== 'text' && lang !== 'plaintext') {
+      const label = document.createElement('span');
+      label.textContent = languages.get(lang) || lang;
+      tools.appendChild(label);
+    }
+
+    const status = document.createElement('span');
+    status.setAttribute('role', 'status');
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'code-copy';
-    button.textContent = '复制';
+    button.title = '复制代码';
     button.setAttribute('aria-label', '复制代码');
-    let timer = null;
-    button.addEventListener('click', () => {
-      copyText(code.innerText.replace(/\n$/, ''))
-        .then(() => { button.textContent = '已复制'; })
-        .catch(() => { button.textContent = '复制失败'; })
-        .finally(() => {
-          clearTimeout(timer);
-          timer = setTimeout(() => { button.textContent = '复制'; }, 1500);
-        });
+    button.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" ' +
+      'fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round">' +
+      '<rect x="8" y="8" width="13" height="13" rx="2.5"/>' +
+      '<path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>';
+    let timer;
+    button.addEventListener('click', async () => {
+      clearTimeout(timer);
+      try {
+        await copyText(code.textContent.replace(/\n$/, ''));
+        status.textContent = '已复制';
+      } catch {
+        status.textContent = '复制失败';
+      }
+      timer = setTimeout(() => { status.textContent = ''; }, 1500);
     });
-    block.appendChild(button);
+    tools.append(status, button);
+    block.prepend(tools);
   });
 
   document.querySelectorAll('a[target="_blank"]').forEach((link) => {

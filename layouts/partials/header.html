@@ -1,7 +1,9 @@
 <header class="header">
   <div class="blog-title">
     <a href="{{ "/" | relLangURL }}" class="logo">{{ .Site.Title }}</a>
-    <div class="subtitle">{{ .Site.Params.subtitle | default "" }}</div>
+    {{- with .Site.Params.subtitle }}
+    <div class="subtitle">{{ . }}</div>
+    {{- end }}
   </div>
   <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle theme" aria-pressed="false">
     <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -14,9 +16,11 @@
   </button>
   <nav class="navbar" aria-label="主导航">
     <ul class="menu">
+      {{- $current := strings.TrimSuffix "/" $.RelPermalink -}}
       {{- range .Site.Menus.main -}}
+        {{- $active := eq (strings.TrimSuffix "/" .URL) $current -}}
         <li class="menu-item">
-          <a href="{{ .URL }}" class="menu-item-link">{{ .Name }}</a>
+          <a href="{{ .URL }}" class="menu-item-link{{ if $active }} is-active{{ end }}"{{ if $active }} aria-current="page"{{ end }}>{{ .Name }}</a>
         </li>
       {{- end -}}
     </ul>

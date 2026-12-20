@@ -1,0 +1,11 @@
+{{ define "main" }}
+  {{ partial "header.html" . }}
+
+  <div class="page not-found">
+    <h1 class="article-title">404</h1>
+    <p class="not-found-text">这个页面不存在，可能已经移动或删除。</p>
+    <p class="not-found-text"><a href="{{ "/" | relLangURL }}">回到首页</a>，从文章列表里找找看。</p>
+  </div>
+
+  {{ partial "footer.html" . }}
+{{ end }}

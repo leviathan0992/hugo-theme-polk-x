@@ -1,12 +1,4 @@
-{{- $all := where .Site.RegularPages "Section" "posts" -}}
-{{- $pages := slice -}}
-{{- range $all -}}
-  {{- if ne (partial "has_tag.html" (dict "page" . "tag" "draft")) "true" -}}
-    {{- $pages = $pages | append . -}}
-  {{- end -}}
-{{- end -}}
-{{- $pages = sort $pages "Date" "desc" -}}
-{{- $pages = first 20 $pages -}}
+{{- $pages := first 20 (where .Site.RegularPages "Section" "posts").ByDate.Reverse -}}
 {{- $updated := now -}}
 {{- if gt (len $pages) 0 -}}
   {{- $updated = (index $pages 0).Date -}}
@@ -33,5 +25,3 @@
   </entry>
   {{- end -}}
 </feed>
-
-

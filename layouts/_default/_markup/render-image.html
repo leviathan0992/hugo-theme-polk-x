@@ -1,0 +1,13 @@
+{{- /* Markdown images: lazy-load, and give local raster images their intrinsic
+       size so the page doesn't jump while they load. */ -}}
+{{- $src := .Destination -}}
+{{- $w := 0 -}}{{- $h := 0 -}}
+{{- if and (hasPrefix $src "/") (findRE `(?i)\.(png|jpe?g|gif|webp)$` $src) -}}
+  {{- $file := printf "static%s" $src -}}
+  {{- if fileExists $file -}}
+    {{- with imageConfig $file -}}{{- $w = .Width -}}{{- $h = .Height -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+<img src="{{ $src | safeURL }}" alt="{{ .Text }}"
+  {{- with .Title }} title="{{ . }}"{{ end }}
+  {{- if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">

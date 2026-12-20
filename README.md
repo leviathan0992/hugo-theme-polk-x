@@ -63,7 +63,6 @@ hugo server --buildDrafts
 | `author` | 站点 `title` | Atom 订阅中的作者名称。 |
 | `favicon` | — | 站点图标路径，例如放在 `static/` 下的 `/favicon.png`。 |
 | `rss` | — | Atom 订阅路径，见 [Atom 订阅](#atom-订阅)。 |
-| `tagTitleWhitelist` | `["summary", "about me"]` | 标签页默认不显示标签名作为标题，名称在此列表中的标签（不区分大小写）除外。 |
 
 `favicon` 和 `rss` 可以写站点内的相对路径，部署到子目录时会自动补上 `baseURL` 中的路径前缀；也可以写外部绝对地址，原样使用。
 
@@ -118,7 +117,7 @@ toc: false   # 目录默认开启
 ---
 ```
 
-带有 `draft` 标签的文章不会出现在首页，但仍会被构建。
+草稿请在文章头部设置 `draft: true`。普通构建排除草稿，预览草稿时运行 `hugo server -D`。
 
 ## Atom 订阅
 
@@ -149,10 +148,11 @@ outputFormats:
 | 路径 | 用途 |
 | --- | --- |
 | `assets/css/style.css` | 页面布局、明暗主题、代码高亮 |
-| `assets/js/main.js` | 主题切换、代码复制、图片懒加载 |
+| `assets/js/main.js` | 主题切换、代码复制 |
+| `assets/js/theme-init.js` | 首次绘制前设置主题 |
+| `layouts/_default/_markup/render-image.html` | 图片懒加载 |
 | `layouts/_default/baseof.html` | 页面骨架 |
-| `layouts/index.html` | 首页归档 |
-| `layouts/_default/list.html` | 标签文章列表 |
+| `layouts/_default/list.html` | 首页、栏目和标签文章列表 |
 | `layouts/_default/terms.html` | 标签索引 |
 | `layouts/posts/single.html` | 文章页 |
 | `layouts/_default/single.html` | 独立页面 |

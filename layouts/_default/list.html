@@ -1,17 +1,9 @@
 {{ define "main" }}
   {{ partial "header.html" . }}
-  <section class="archive">
-    {{- $showHeader := true -}}
-    {{- if and (eq .Kind "term") (eq .Data.Plural "tags") -}}
-      {{- $whitelist := .Site.Params.tagTitleWhitelist | default (slice "summary" "about me") -}}
-      {{- $whitelistLower := apply $whitelist "lower" "." -}}
-      {{- $showHeader = in $whitelistLower (lower .Title) -}}
-    {{- end -}}
-    {{- if $showHeader -}}
-      <h1 class="header">{{ .Title }}</h1>
-    {{- end -}}
+  <section class="archive{{ if .IsHome }} home-archive{{ end }}">
+    {{ if not .IsHome }}<h1 class="archive-title">{{ .Title }}</h1>{{ end }}
     <ul class="post-archive">
-      {{- $p := .Paginate (.Pages.ByDate.Reverse) -}}
+      {{- $p := .Paginator -}}
       {{- range $p.Pages -}}
         <li class="post-item">
           <time class="post-date">{{ .Date.Format "2006-01-02" }}</time>

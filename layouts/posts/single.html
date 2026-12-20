@@ -7,21 +7,34 @@
     </div>
 
     {{/* 文章目录 */}}
-    {{- if .Params.toc | default true -}}
+    {{- if ne .Params.toc false -}}
       {{ partial "toc.html" . }}
     {{- end -}}
 
     <div class="post-content">
       {{ .Content }}
     </div>
-    <div class="post-meta"></div>
-
     <div class="post-footer">
-      <span class="post-time" style="color:#646060;font-size:13px">{{ .Date.Format "2006-01-02" }}</span>
-      <a href="#top" class="top">Back to Top</a>
+      <a href="#top" class="top">回到顶部</a>
     </div>
+
+    {{- if or .PrevInSection .NextInSection }}
+    <nav class="post-nav" aria-label="相邻文章">
+      {{- with .PrevInSection }}
+      <a class="post-nav-item post-nav-prev" href="{{ .RelPermalink }}" rel="prev">
+        <span class="post-nav-label">上一篇</span>
+        <span class="post-nav-title">{{ .Title }}</span>
+      </a>
+      {{- end }}
+      {{- with .NextInSection }}
+      <a class="post-nav-item post-nav-next" href="{{ .RelPermalink }}" rel="next">
+        <span class="post-nav-label">下一篇</span>
+        <span class="post-nav-title">{{ .Title }}</span>
+      </a>
+      {{- end }}
+    </nav>
+    {{- end }}
   </article>
 
   {{ partial "footer.html" . }}
 {{ end }}
-

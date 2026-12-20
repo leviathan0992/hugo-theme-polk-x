@@ -3,7 +3,6 @@ body {
 }
 
 html {
-  scroll-behavior: smooth;
   color-scheme: light dark;
 }
 
@@ -16,30 +15,36 @@ html[data-theme="dark"] {
 }
 
 :root {
+  /* Latin faces first so English/digits avoid CJK fonts' Latin glyphs;
+     CJK characters fall through to PingFang / YaHei per glyph. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue",
+               "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC",
+               "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+  /* CJK fallbacks at the end keep Chinese comments in code consistent */
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas,
+               "Liberation Mono", "PingFang SC", "Microsoft YaHei", monospace;
+
   --c-bg: #fafafa;
-  /* Light theme text colors aligned with lutaonan.com */
-  --c-text: #1c2024;
+  /* Body one step lighter than headings for hierarchy */
+  --c-text: #2f3337;
   --c-link: #000;
   --c-focus: #0969da;
   --c-border: #ccc;
   --c-border-soft: #dfe2e5;
   --c-muted: #60646c;
-  --c-muted-2: #80838d;
-  --c-subtitle: #80838d;
-  --c-heading: #1c2024;
-  --c-heading-border: #e1e4e8;
+  --c-muted-2: #686d76;
+  --c-heading: #111417;
   --c-hr: #ccc;
   --c-panel: #f6f8fa;
-  --c-pre-bg: #f7f7f7;
+  --c-pre-bg: #f6f8fa;
   --c-inline-code-bg: #eceef1;
   --c-quote-text: #60646c;
   --c-quote-bg: #f6f8fa;
   --c-quote-border: #0969da;
   --c-toggle: #666;
   --c-toggle-hover-bg: rgba(127, 127, 127, 0.12);
-  --c-archive-hover: #000;
   --c-top-hover: #000;
-  --c-footer-text: #888;
+  --c-footer-text: #6b7077;
   --c-code-text: #24292f;
   --c-selection-bg: rgba(9, 105, 218, 0.18);
   --c-selection-text: var(--c-text);
@@ -48,7 +53,7 @@ html[data-theme="dark"] {
   --c-scrollbar-thumb-hover: rgba(0, 0, 0, 0.32);
 
   /* syntax highlighting (light) */
-  --syn-comment: #6e7781;
+  --syn-comment: #646d77;
   --syn-keyword: #cf222e;
   --syn-string: #0a3069;
   --syn-number: #0550ae;
@@ -64,31 +69,29 @@ html[data-theme="dark"] {
   --syn-ins-text: #116329;
   --syn-ins-bg: #dafbe1;
   --code-line-hover-bg: rgba(175, 184, 193, 0.22);
-  --code-inset-border: rgba(27, 31, 36, 0.025);
 }
 
 html[data-theme="dark"] {
-  --c-bg: #121212;
-  --c-text: #e0e0e0;
+  --c-bg: #1b1d1e;
+  --c-text: #e4e4e7;
   --c-link: #f2f2f2;
   --c-focus: #99d8ff;
   --c-border: #2a2a2a;
-  --c-border-soft: #222222;
-  --c-muted: #b2b2b2; /* 次要文字（grey-70） */
-  --c-muted-2: #808080; /* 第三级文字（grey-50） */
-  --c-subtitle: #808080; /* 第三级文字（grey-50） */
-  --c-heading: #ffffff; /* 标题文字（grey-100，加粗文字） */
-  --c-heading-border: #262626;
+  --c-border-soft: #373b3e;
+  --c-muted: #bfbfbf;
+  --c-muted-2: #999999;
+  --c-heading: #fafafa;
   --c-hr: #262626;
   --c-panel: #1e1e1e;
-  --c-pre-bg: #1e1e1e;
+  --c-pre-bg: #141617;
+  --c-nav: #ccc;
+  --c-link-line: #79b8ff;
   --c-inline-code-bg: #1e1e1e;
   --c-quote-text: #d9d9d9;
   --c-quote-bg: #1e1e1e;
   --c-quote-border: #4493f8;
   --c-toggle: #b2b2b2;
   --c-toggle-hover-bg: rgba(68, 147, 248, 0.12);
-  --c-archive-hover: #4493f8;
   --c-top-hover: #4493f8;
   --c-footer-text: #b2b2b2;
   --c-code-text: #e5e7eb;
@@ -115,7 +118,6 @@ html[data-theme="dark"] {
   --syn-ins-text: #7ee787;
   --syn-ins-bg: rgba(46, 160, 67, 0.15);
   --code-line-hover-bg: rgba(110, 118, 129, 0.25);
-  --code-inset-border: rgba(110, 118, 129, 0.1);
 }
 
 ::selection {
@@ -158,13 +160,8 @@ html {
 html,
 body,
 .container {
-  height: 100%;
-  max-height: 100%;
   font-size: 16px;
-  /* Professional Chinese font stack for technical blogs */
-  /* Source Han Sans is ideal for technical content - modern, clean, professional */
-  font-family: "Source Han Sans SC", "Noto Sans SC", "PingFang SC",
-               "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-family: var(--font-sans);
   letter-spacing: 0.01rem;
   line-height: 1.85rem;
   color: var(--c-text);
@@ -207,42 +204,43 @@ a:focus-visible {
 
 .header .blog-title {
   font-size: 2.5em;
+  line-height: 1.2; /* line box fits the 40px glyphs instead of 29.6px */
   text-align: center;
-  padding-top: 0.5em;
+  padding-top: 10px;
 }
 
 .header .subtitle {
   font-size: 14px;
-  color: var(--c-subtitle);
+  color: var(--c-muted-2);
 }
 
 .header .menu {
   margin: 0;
   padding: 0;
   border-top: 1px solid var(--c-border);
-  margin-top: 20px;
+  margin-top: 12px;
 }
 
 .header .menu .menu-item {
   margin: 0 26px 0 0;
   padding: 6px 0 6px 0;
-  float: inherit;
   display: inline-block;
 }
 
 .header .menu .menu-item-link {
-  color: var(--c-muted);
-  transition: color 0.2s ease;
+  color: var(--c-nav, var(--c-muted));
 }
 
-.header .menu .menu-item-link:hover {
+.header .menu .menu-item-link:hover,
+.header .menu .menu-item-link.is-active {
   color: var(--c-link);
 }
 
-.header .menu .menu-item-link:focus-visible {
-  outline: 2px solid var(--c-focus);
-  outline-offset: 2px;
-  border-radius: 2px;
+/* Current section: a thin underline that never shifts layout */
+.header .menu .menu-item-link.is-active {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
 }
 
 .theme-toggle {
@@ -293,6 +291,12 @@ html[data-theme="dark"] .theme-toggle .theme-icon-sun {
   transform: rotate(-15deg);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .theme-toggle .theme-icon {
     transition: none;
@@ -310,7 +314,13 @@ html[data-theme="dark"] .theme-toggle .theme-icon-sun {
 
 .article-title {
   text-wrap: balance;
-  margin-top: 44px; /* breathing room below the nav */
+  word-break: keep-all;      /* "构建轻量级" stays whole; break at spaces */
+  overflow-wrap: anywhere;   /* ...unless a run is wider than the line */
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--c-heading);
+  margin: 20px 0 20px; /* breathing room below the nav */
 }
 
 /* post */
@@ -319,8 +329,15 @@ html[data-theme="dark"] .theme-toggle .theme-icon-sun {
   margin: 0 auto 1.5em;
 }
 
+@media screen and (min-width: 769px) {
+  .post-single .article-title {
+    font-size: 32px;
+  }
+}
+
 .post img {
   max-width: 100%;
+  height: auto; /* keep aspect ratio when width/height attributes are set */
 }
 
 /* Tone down bright (mostly white-background) images on dark pages */
@@ -341,18 +358,21 @@ html[data-theme="dark"] .post img:hover {
   display: block;
   max-width: 100%;
   overflow-x: auto;
+  font-size: 16px;
+  line-height: 1.6;
+  margin-bottom: 14.4px;
 }
 
 .post table td,
 .post table th {
-  padding: 6px 13px;
+  padding: 7px 14px;
   border: 1px solid var(--c-border-soft);
   overflow-wrap: normal;
   word-break: normal;
 }
 
-.post table td code,
-.post table th code {
+.post table :is(td, th) code {
+  font-size: 0.9375em;
   white-space: nowrap;
 }
 
@@ -371,76 +391,68 @@ html[data-theme="dark"] .post img:hover {
   overflow-wrap: anywhere;
   word-break: break-word;
   hyphens: auto;
-  font-size: 17px;
-  line-height: 1.8;
+  font-size: 18px;
+  line-height: 1.9;
+  letter-spacing: 0.02em; /* a touch of air between CJK glyphs */
+  text-spacing-trim: trim-start; /* compress leading/adjacent full-width punctuation */
 }
 
-/* Heading hierarchy for clear visual structure */
-.post .post-content h1 {
-  font-size: 2.25rem;
-  font-weight: 700;
-  margin: 1.2em 0 0.6em 0; /* Optimized spacing: more space above, less below */
-  line-height: 1.3;
+/* More space above than below so a heading binds to its own section.
+   Content h1 sits at h2 size so it never outranks the article title. */
+.post .post-content h1,
+.post .post-content h2,
+.post .post-content h3,
+.post .post-content h4,
+.post .post-content h5,
+.post .post-content h6 {
+  font-weight: 600;
   color: var(--c-heading);
-  /* Add subtle bottom border for visual separation */
-  border-bottom: 1px solid var(--c-heading-border);
-  padding-bottom: 0.3em;
+  letter-spacing: 0.01em;
+}
+
+.post .post-content h1,
+.post .post-content h2 {
+  font-size: 26px;
+  line-height: 1.4;
+  margin: 1.5em 0 0.6em;
 }
 
 .post .post-content h2 {
-  font-size: 26px;
-  font-weight: 600;
-  margin: 1.5em 0 0.6em 0;
-  line-height: 1.4;
-  color: var(--c-heading);
-  display: flex;
-  align-items: center;
-}
-
-.post .post-content h2::before {
-  content: "";
-  display: inline-block;
-  width: 4px;
-  height: 0.9em;
-  background: var(--c-quote-border);
-  margin-right: 12px;
-  border-radius: 2px;
+  margin-top: 31.2px;
 }
 
 .post .post-content h3 {
-  font-size: 21px;
-  font-weight: 600;
-  margin: 0.9em 0 0.4em 0; /* Tighter spacing for subsections */
-  line-height: 1.4;
-  color: var(--c-heading);
+  font-size: 20px;
+  line-height: 1.45;
+  margin: 1.4em 0 0.5em;
 }
 
 .post .post-content h4 {
-  font-size: 1.125rem;
-  font-weight: 600;
-  margin: 0.8em 0 0.35em 0; /* Consistent with h3 but slightly tighter */
-  line-height: 1.4;
-  color: var(--c-heading);
+  font-size: 18px;
+  line-height: 1.5;
+  margin: 1.5em 0 0.5em;
 }
 
 .post .post-content h5,
 .post .post-content h6 {
-  font-size: 1em;
-  font-weight: 600;
-  margin: 0.7em 0 0.3em 0; /* Minimal spacing for minor headings */
-  line-height: 1.4;
-  color: var(--c-heading);
+  font-size: 17px;
+  line-height: 1.5;
+  margin: 1.3em 0 0.4em;
+}
+
+.post .post-content h6 {
+  font-size: 16px;
 }
 
 /* Inline code and code blocks */
 .post code {
-  font-family: "JetBrains Mono", "SF Mono", "Monaco", "Menlo", "Consolas", monospace;
-  font-size: 15px;
+  font-family: var(--font-mono);
+  font-size: 0.875em; /* relative, so it scales inside headings and tables */
   background: var(--c-inline-code-bg);
   color: var(--c-code-text);
   margin: 0;
-  padding: 0 4px;
-  border-radius: 3px;
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
   word-spacing: normal;
   letter-spacing: normal;
   white-space: pre-wrap;
@@ -448,19 +460,13 @@ html[data-theme="dark"] .post img:hover {
 }
 
 .post .post-content a {
-  border-bottom: 1.5px solid var(--c-quote-border);
-  transition: all 0.2s ease;
+  border-bottom: 1.5px solid var(--c-link-line, var(--c-quote-border));
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .post .post-content a:hover {
   background: var(--c-selection-bg);
   border-bottom-color: var(--c-link);
-}
-
-.post .post-content a:focus-visible {
-  outline: 2px solid var(--c-focus);
-  outline-offset: 2px;
-  border-radius: 2px;
 }
 
 .post .post-content ul,
@@ -481,9 +487,7 @@ html[data-theme="dark"] .post img:hover {
 .post .post-content ul li,
 .post .post-content ol li {
   padding: 0;
-  line-height: 1.75; /* Consistent relative line height */
-  margin: 0.4em 0; /* Tighter spacing between list items */
-  /* Better spacing for nested lists */
+  margin: 0.25em 0;
 }
 
 .post .post-content ul ul,
@@ -499,60 +503,44 @@ html[data-theme="dark"] .post img:hover {
   margin: 0;
 }
 
-.post figure table {
-  width: 100%;
-}
-
-/* Code block styles use Hugo's native structure */
-
 .post blockquote {
-  margin: 1.2em 0; /* More breathing room around quotes */
-  padding: 0.8em 1.2em; /* Better padding for readability */
-  padding-left: 1.5em; /* Extra left padding for border */
+  margin: 1.2em 0;
+  padding: 0.8em 1.2em 0.8em 1.5em;
   color: var(--c-quote-text);
   background-color: var(--c-quote-bg);
   border-left: 4px solid var(--c-quote-border);
-  border-radius: 0 4px 4px 0; /* Rounded right corners for modern look */
-  font-style: normal; /* Keep normal style, color provides emphasis */
-  /* Ensure proper spacing for nested content */
+  border-radius: 0 4px 4px 0;
 }
 
 .post blockquote p {
   margin: 0.5em 0; /* Spacing for paragraphs inside blockquote */
 }
 
-.post blockquote p:first-child {
-  margin-top: 0; /* Remove top margin for first paragraph */
+.post .post-content blockquote > :first-child,
+.post .post-content blockquote > :first-child > li:first-child {
+  margin-top: 0;
 }
 
-.post blockquote p:last-child {
-  margin-bottom: 0; /* Remove bottom margin for last paragraph */
+.post .post-content blockquote > :last-child,
+.post .post-content blockquote > :last-child > li:last-child {
+  margin-bottom: 0;
 }
 
-.post pre {
+/* Give the outside spacing to the wrapper, including adjacent code blocks. */
+.post .highlight,
+.post .code-wrap,
+.post .post-content > pre {
+  position: relative;
+  margin: 14.4px 0;
+}
+
+.post .post-content pre {
   margin: 0;
-  padding: 0.5em 1.5em;
-  overflow: auto;
-  font-size: 100%;
-  line-height: 1.5;
-  background-color: var(--c-pre-bg);
-}
-
-.post pre,
-.post code {
-  color: var(--c-code-text);
-}
-
-/* Fenced code blocks (Hugo native format): keep closer to original visual size. */
-.post .highlight pre,
-.post .highlight code {
-  font-size: 15px;
-}
-
-/* Code block readability tweaks (subtle, keep original look) */
-.post .highlight pre.chroma {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  background: var(--c-pre-bg);
   padding: 1em 1.2em;
-  line-height: 1.6;
+  line-height: 1.65;
   overflow-x: auto;
   border-radius: 8px;
   border: 1px solid var(--c-border-soft);
@@ -563,29 +551,16 @@ html[data-theme="dark"] .post img:hover {
   display: none !important;
 }
 
-.post .highlight pre.chroma code {
+.post pre code {
   font-variant-ligatures: none;
   font-feature-settings: "liga" 0, "calt" 0;
   -moz-tab-size: 4;
   tab-size: 4;
-  font-size: 15px;
-}
-
-/* Plain <pre> blocks (indented code, ASCII diagrams) match fenced blocks */
-.post .post-content pre:not(.chroma) {
-  font-family: "JetBrains Mono", "SF Mono", "Monaco", "Menlo", "Consolas", monospace;
-  padding: 1em 1.2em;
-  line-height: 1.6;
-  font-size: 15px;
-  overflow-x: auto;
-  border-radius: 8px;
-  border: 1px solid var(--c-border-soft);
-  background: var(--c-panel);
-}
-
-.post .code-wrap {
-  position: relative;
-  margin: 1em 0;
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+  white-space: pre;
+  border-radius: 0;
 }
 
 /* Subtle line hover to aid scanning large blocks */
@@ -597,73 +572,44 @@ html[data-theme="dark"] .post img:hover {
   background: var(--code-line-hover-bg);
 }
 
-/* Reset styles for code inside pre (code blocks) */
-.post pre code {
-  background: transparent;
-  padding: 0;
-  margin: 0;
-  font-size: inherit;
-  white-space: pre;
-  border-radius: 0;
-}
-
-/* GitHub VS Code Theme (GitHub Light Default) inspired syntax highlighting.
-   Reference: https://github.com/primer/github-vscode-theme
-   Scoped to code blocks only. */
-.post .highlight {
-  background: transparent;
-  border-radius: 0;
-  position: relative;
-}
-
-/* Copy button, shown on hover (always visible on touch screens) */
-.post .highlight .code-copy,
-.post .code-wrap .code-copy {
+/* Keep controls outside the scrolling code and clear of the first line. */
+.post .code-tools {
   position: absolute;
-  top: 8px;
-  right: 8px;
-  padding: 2px 8px;
-  font-size: 12px;
-  line-height: 1.6;
-  font-family: inherit;
+  top: 3px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 12px/1.4 var(--font-mono);
   color: var(--c-muted);
-  background: var(--c-bg);
-  border: 1px solid var(--c-border-soft);
-  border-radius: 4px;
+  user-select: none;
+}
+
+.post .code-tools [role="status"]:empty {
+  display: none;
+}
+
+.post .code-copy {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
   cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.2s ease, color 0.2s ease;
 }
 
-.post .highlight:hover .code-copy,
-.post .code-wrap:hover .code-copy,
+.post .code-copy:hover,
 .post .code-copy:focus-visible {
-  opacity: 1;
-}
-
-.post .code-copy:hover {
+  background: var(--code-line-hover-bg);
   color: var(--c-link);
 }
 
 .post .code-copy:focus-visible {
   outline: 2px solid var(--c-focus);
-  outline-offset: 2px;
-}
-
-@media (hover: none) {
-  .post .highlight .code-copy,
-  .post .code-wrap .code-copy {
-    opacity: 1;
-  }
-}
-
-.post .highlight pre {
-  background: var(--c-panel); /* Slightly lighter, more modern background */
-}
-
-.post .highlight .chroma {
-  /* Darker base color for better contrast against light background */
-  color: var(--c-code-text);
 }
 
 /* comments */
@@ -674,7 +620,6 @@ html[data-theme="dark"] .post img:hover {
 .post .highlight .chroma .cpf,
 .post .highlight .chroma .c1,
 .post .highlight .chroma .cs {
-  /* More muted than code, but still readable on #f7f7f7 */
   color: var(--syn-comment);
   font-style: normal;
 }
@@ -737,9 +682,6 @@ html[data-theme="dark"] .post img:hover {
 .post .highlight .chroma .py,
 .post .highlight .chroma .nb,
 .post .highlight .chroma .bp,
-.post .highlight .chroma .vc,
-.post .highlight .chroma .vg,
-.post .highlight .chroma .vi,
 .post .highlight .chroma .no,
 .post .highlight .chroma .na,
 .post .highlight .chroma .nl {
@@ -783,50 +725,58 @@ html[data-theme="dark"] .post img:hover {
 }
 
 .post p {
-  line-height: 1.75; /* Consistent relative line height */
-  /* Optimized paragraph spacing for technical content */
-  margin: 0 0 1.1em 0; /* Top: 0 (handled by previous element), Bottom: 1.1em for breathing room */
+  margin: 0 0 0.8em 0; /* Top: 0 (handled by previous element) */
 }
 
-/* First paragraph after headings should have less top margin */
-.post .post-content h1 + p,
-.post .post-content h2 + p,
-.post .post-content h3 + p,
-.post .post-content h4 + p,
-.post .post-content h5 + p,
-.post .post-content h6 + p {
-  margin-top: 0; /* No extra space after headings */
-}
-
-/* Last paragraph in a section should have consistent bottom margin */
-.post .post-content p:last-child {
-  margin-bottom: 1.1em; /* Consistent with other paragraphs */
-}
-
-/* Paragraphs after lists or code blocks */
+/* Give the paragraph after a list a little more room. */
 .post .post-content ul + p,
-.post .post-content ol + p,
-.post .post-content pre + p,
-.post .post-content .highlight + p {
-  margin-top: 1.1em; /* Space after lists/code blocks */
+.post .post-content ol + p {
+  margin-top: 1.2em;
 }
 
-.post .toc {
-  padding: 1em;
-  padding-bottom: 0.5em; /* Reduced bottom padding for less gap before title */
-  list-style-type: square;
-  margin-bottom: 0.5em; /* Reduced margin for less gap before title */
+/* TOC: a quiet secondary block, hairline on the left, smaller muted text */
+.post .toc-box {
+  margin: 4px 0 0;
+  padding: 2px 0 2px 16px;
+  border-left: 2px solid var(--c-border-soft);
+}
+
+.post .toc,
+.post .toc-child {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .post .toc-child {
-  list-style: square;
+  padding-left: 1.2em;
 }
 
-/* TOC: one step smaller than body text so it stays secondary */
-.post .toc li,
-.post .toc-child li {
-  font-size: 16px;
-  line-height: 1.85em;
+.post .toc li {
+  font-size: 17px; /* muted color keeps it secondary */
+  line-height: 1.8;
+}
+
+.post .toc a {
+  color: var(--c-muted);
+}
+
+.post .toc a:hover {
+  color: var(--c-heading);
+}
+
+/* List pages look like the home page: the nav already marks the current
+   tag, so the heading is kept for screen readers only. */
+.archive .archive-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .post .post-footer {
@@ -838,44 +788,21 @@ html[data-theme="dark"] .post img:hover {
 .post .post-footer .top {
   float: right;
   color: var(--c-muted);
-  transition: color 0.2s ease;
 }
 
 .post .post-footer .top:hover {
   color: var(--c-top-hover);
 }
 
-.post .post-footer .top:focus-visible {
-  outline: 2px solid var(--c-focus);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
+/* Only the home list changes density. Keep long titles readable on phones. */
+@media screen and (min-width: 769px) {
+  .home-archive .post-archive .post-item .post-title {
+    font-size: 17px;
+  }
 
-.post .post-footer .post-tag-list {
-  display: inline-block;
-  padding: 0;
-  margin: 0 0 0.5em 0;
-  color: var(--c-muted);
-}
-
-.post .post-footer .post-tag-list .post-tag-list-item {
-  display: inline-block;
-  margin: 0 1em 0 0;
-}
-
-.post .post-footer .post-tag-list .post-tag-list-item a {
-  font-size: 85%;
-  transition: color 0.2s ease;
-}
-
-.post .post-footer .post-tag-list .post-tag-list-item a:focus-visible {
-  outline: 2px solid var(--c-focus);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-
-.post .post-footer .post-tag-list .post-tag-list-item:before {
-  content: "#";
+  .archive.home-archive .post-archive .post-item .post-date {
+    font-size: 14px;
+  }
 }
 
 /* archive */
@@ -892,12 +819,13 @@ html[data-theme="dark"] .post img:hover {
 .archive .post-archive .post-item {
   margin: 10px 0;
   line-height: 1.5;
-}
-
-.archive .post-archive .post-item {
   display: flex;
   align-items: baseline;
   gap: 0.6em;
+}
+
+.home-archive .post-archive .post-item {
+  margin-block: 13px;
 }
 
 /* Fixed-width date column so titles line up (digits differ in width) */
@@ -912,14 +840,13 @@ html[data-theme="dark"] .post img:hover {
 
 @media screen and (max-width: 425px) {
   .archive .post-archive .post-item .post-date {
-    float: none;
     font-size: 90%;
     color: var(--c-muted);
   }
 }
 
 .archive .post-archive .post-item .post-title {
-  text-decoration: none;
+  overflow-wrap: anywhere;
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
 }
@@ -927,12 +854,6 @@ html[data-theme="dark"] .post img:hover {
 /* Underline instead of border so hovering never shifts the layout */
 .archive .post-archive .post-item .post-title:hover {
   text-decoration: underline;
-}
-
-.archive .post-archive .post-item .post-title:focus-visible {
-  outline: 2px solid var(--c-focus);
-  outline-offset: 2px;
-  border-radius: 2px;
 }
 
 /* paginator */
@@ -951,56 +872,114 @@ html[data-theme="dark"] .post img:hover {
 
 .page-nav a {
   color: var(--c-muted);
-  transition: color 0.2s ease;
 }
 
 .page-nav a:hover {
   color: var(--c-link);
 }
 
-.page-nav a:focus-visible {
-  outline: 2px solid var(--c-focus);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-
 /* footer */
 footer {
   margin: 0.5em 20px 0 20px;
-  border-top: 3px double var(--c-border);
+  border-top: 1px solid var(--c-border-soft);
   padding: 1em 0 1em 0;
   font-size: 80%;
   color: var(--c-footer-text);
 }
 
-footer .author {
+footer a {
+  color: var(--c-footer-text);
+}
+
+footer a:hover {
   color: var(--c-link);
 }
 
-footer a:focus-visible {
-  outline: 2px solid var(--c-focus);
-  outline-offset: 2px;
-  border-radius: 2px;
+/* Prev / next post */
+.post-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 32px 0 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--c-border-soft);
+}
+
+.post-nav-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.post-nav-next {
+  grid-column: 2;
+  text-align: right;
+}
+
+.post-nav-label {
+  font-size: 13px;
+  color: var(--c-muted-2);
+}
+
+.post-nav-title {
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--c-muted);
+  transition: color 0.2s ease;
+}
+
+.post-nav-item:hover .post-nav-title {
+  color: var(--c-heading);
+}
+
+.post-nav-item:focus-visible {
+  outline-offset: 4px;
+}
+
+/* 404 */
+.not-found .not-found-text {
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--c-muted);
+}
+
+.not-found .not-found-text a {
+  border-bottom: 1.5px solid var(--c-quote-border);
 }
 
 /* Mobile optimizations for better readability on small screens */
 @media screen and (max-width: 768px) {
+  /* Leave room between neighbouring tap targets. */
+  .header .menu {
+    display: flex;
+    flex-wrap: wrap; /* only on very narrow screens */
+    justify-content: space-between;
+    column-gap: 8px;
+  }
+
+  .header .menu .menu-item {
+    margin: 0;
+    padding: 0;
+  }
+
+  .header .menu .menu-item-link {
+    display: block;
+    padding: 8px 0;
+    font-size: 15px;
+  }
+
   .post .post-content {
-    font-size: 16px; /* Keep body text comfortable on small screens */
+    font-size: 16px;
+    line-height: 1.8;
   }
 
-  .post .highlight pre.chroma {
-    padding: 0.5em 1em; /* Reduced padding on mobile */
+  .post .toc li {
+    font-size: 15px;
   }
 
-  /* Keep code slightly smaller than body text so it stays secondary */
-  .post .highlight pre.chroma,
-  .post .highlight pre.chroma code,
-  .post .post-content pre:not(.chroma) {
-    font-size: 14px;
-  }
-
-  .post .post-content pre:not(.chroma) {
+  .post .post-content pre {
     padding: 0.5em 1em;
   }
 
@@ -1030,21 +1009,35 @@ footer a:focus-visible {
     margin: 0.5em 10px 0 10px;
   }
 
-  /* Wide tables scroll; keep prose columns readable instead of one word per line */
-  .post table td,
-  .post table th {
-    min-width: 10em;
+  .post-nav {
+    grid-template-columns: 1fr;
+    margin: 28px 0 8px;
+  }
+
+  .post-nav-next {
+    grid-column: 1;
+    text-align: left;
+  }
+
+  /* Let short labels fit while keeping prose columns readable. */
+  .post table :is(td, th) {
+    min-width: 6em;
+    padding-inline: 10px;
+  }
+
+  .post table :is(td, th):first-child {
+    min-width: 3em;
   }
 
   .article-title {
     font-size: 24px;
-    line-height: 1.35;
-    margin-top: 32px;
+    margin-top: 16px;
   }
 
   /* Keep section headings below the article title on small screens */
+  .post .post-content h1,
   .post .post-content h2 {
-    font-size: 21px;
+    font-size: 20px;
   }
 
   .post .post-content h3 {
@@ -1054,4 +1047,34 @@ footer a:focus-visible {
   .post .post-content h4 {
     font-size: 17px;
   }
+
+  .post .post-content h5 {
+    font-size: 16px;
+  }
+
+  .post .post-content h6 {
+    font-size: 15px;
+  }
+}
+
+@media screen and (max-width: 399px) {
+  .header .menu {
+    column-gap: 6px;
+  }
+
+  .header .menu .menu-item-link {
+    font-size: 14px;
+  }
+}
+
+@media screen and (max-width: 374px) {
+  .header .menu {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+  }
+}
+
+/* Reserve space only when the copy control is mounted. */
+.post .post-content .code-tools + pre {
+  padding-top: 36px;
 }
