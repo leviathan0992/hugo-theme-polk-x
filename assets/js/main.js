@@ -77,6 +77,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const label = document.createElement('span');
       label.textContent = languages.get(lang) || lang;
       tools.appendChild(label);
+    } else {
+      tools.classList.add('is-plain');
     }
 
     const status = document.createElement('span');
@@ -110,4 +112,190 @@ document.addEventListener('DOMContentLoaded', () => {
       link.setAttribute('rel', 'noopener noreferrer');
     }
   });
+
+  const images = document.querySelectorAll('.post-content img:not(a img, button img)');
+  if (images.length && typeof HTMLDialogElement !== 'undefined') {
+    initImageViewer(images);
+  }
 });
+
+function initImageViewer(images) {
+  const viewer = document.createElement('dialog');
+  viewer.className = 'image-viewer';
+  viewer.setAttribute('aria-label', '图片预览');
+  viewer.innerHTML = `
+    <div class="image-stage"><img draggable="false" alt=""></div>
+    <div class="image-controls">
+      <button type="button" aria-label="缩小">−</button>
+      <button type="button" aria-label="适应窗口" title="适应窗口">100%</button>
+      <button type="button" aria-label="放大">+</button>
+      <button type="button" aria-label="关闭图片" autofocus>×</button>
+    </div>`;
+  document.body.appendChild(viewer);
+  const stage = viewer.querySelector('.image-stage');
+  const photo = stage.querySelector('img');
+  const [minus, reset, plus, close] = viewer.querySelectorAll('button');
+  const pointers = new Map();
+  let scale, x, y, maxScale, aspect, width, height;
+  let readingPosition;
+
+  // Keep the picture centered on any axis where it fits.
+  function render() {
+    const dx = Math.max(0, (width * scale - stage.clientWidth) / 2);
+    const dy = Math.max(0, (height * scale - stage.clientHeight) / 2);
+    x = Math.max(-dx, Math.min(dx, x));
+    y = Math.max(-dy, Math.min(dy, y));
+    photo.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    photo.style.cursor = scale === 1 ? 'zoom-in' : 'grab';
+    reset.textContent = Math.round(scale * 100) + '%';
+    minus.disabled = scale <= 1;
+    plus.disabled = scale >= maxScale;
+  }
+
+  function layout(resetView = false) {
+    // Preserve the image point at the center, even as the fitted dimensions change.
+    const centerX = resetView ? 0 : x / (width * scale);
+    const centerY = resetView ? 0 : y / (height * scale);
+    if (resetView) scale = 1;
+    width = Math.max(1, Math.min(stage.clientWidth - 24, (stage.clientHeight - 24) * aspect));
+    height = width / aspect;
+    x = centerX * width * scale;
+    y = centerY * height * scale;
+    photo.style.width = width + 'px';
+    // Tall diagrams may need much more than 8x to fill the width.
+    maxScale = Math.max(8, scale, stage.clientWidth / width, stage.clientHeight / height);
+    render();
+  }
+
+  function fit() {
+    layout(true);
+  }
+
+  // Express the zoom anchor relative to the center of the stage.
+  function zoom(factor, from, to = from) {
+    const next = Math.max(1, Math.min(maxScale, scale * factor));
+    if (from) {
+      const bounds = stage.getBoundingClientRect();
+      const cx = bounds.left + bounds.width / 2;
+      const cy = bounds.top + bounds.height / 2;
+      x = to.x - cx - (from.x - cx - x) * next / scale;
+      y = to.y - cy - (from.y - cy - y) * next / scale;
+    } else {
+      x *= next / scale;
+      y *= next / scale;
+    }
+    scale = next;
+    render();
+  }
+
+  minus.onclick = () => zoom(1 / 1.5);
+  plus.onclick = () => zoom(1.5);
+  reset.onclick = fit;
+  close.onclick = () => viewer.close();
+  viewer.onclick = (event) => {
+    if (event.target === viewer) viewer.close();
+  };
+  viewer.onclose = () => {
+    if (viewer.open || !readingPosition) return;
+    pointers.clear();
+    photo.removeAttribute('src');
+    // Measure after the dialog releases the page scroll lock and text reflows.
+    const { image, imageY, viewportY } = readingPosition;
+    readingPosition = null;
+    const bounds = image.getBoundingClientRect();
+    const delta = bounds.top + imageY * bounds.height - viewportY * window.innerHeight;
+    if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+  };
+  window.addEventListener('resize', () => {
+    if (viewer.open) layout();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (!viewer.open || event.ctrlKey || event.metaKey || event.altKey) return;
+    switch (event.key) {
+      case 'ArrowLeft': x += 60; render(); break;
+      case 'ArrowRight': x -= 60; render(); break;
+      case 'ArrowUp': y += 60; render(); break;
+      case 'ArrowDown': y -= 60; render(); break;
+      case '+': case '=': zoom(1.5); break;
+      case '-': zoom(1 / 1.5); break;
+      case '0': fit(); break;
+      default: return;
+    }
+    event.preventDefault();
+  });
+  stage.addEventListener('wheel', (event) => {
+    event.preventDefault();
+    const delta = event.deltaY * (event.deltaMode === 0 ? 1 : 16);
+    zoom(Math.exp(Math.max(-0.4, Math.min(0.4, -delta * 0.002))), event);
+  }, { passive: false });
+
+  function gesture() {
+    const [a, b = a] = pointers.values();
+    return {
+      x: (a.x + b.x) / 2, y: (a.y + b.y) / 2,
+      distance: Math.hypot(a.x - b.x, a.y - b.y),
+    };
+  }
+
+  let tap;
+  stage.onpointerdown = (event) => {
+    if (event.button !== 0 || pointers.size >= 2) return;
+    tap = pointers.size ? null : event;
+    pointers.set(event.pointerId, event);
+    stage.setPointerCapture(event.pointerId);
+  };
+  stage.onpointermove = (event) => {
+    if (!pointers.has(event.pointerId)) return;
+    if (tap && Math.hypot(event.x - tap.x, event.y - tap.y) < 5) return;
+    tap = null;
+    const before = gesture();
+    pointers.set(event.pointerId, event);
+    const after = gesture();
+    zoom(before.distance ? after.distance / before.distance : 1, before, after);
+  };
+  stage.onpointerup = (event) => {
+    if (!pointers.delete(event.pointerId) || !tap) return;
+    if (tap.target === stage) viewer.close();
+    else if (scale === 1) zoom(2, tap);
+    tap = null;
+  };
+  stage.onlostpointercapture = (event) => pointers.delete(event.pointerId);
+
+  images.forEach((image) => {
+    image.tabIndex = 0;
+    image.setAttribute('role', 'button');
+    image.setAttribute('aria-haspopup', 'dialog');
+    image.setAttribute('aria-label', '放大图片 ' + image.alt);
+    image.addEventListener('click', (event) => {
+      if (!image.naturalWidth) return;
+      const bounds = image.getBoundingClientRect();
+      // Anchor the visible part of the original image, including very tall diagrams.
+      const visibleY = (Math.max(0, bounds.top) + Math.min(window.innerHeight, bounds.bottom)) / 2;
+      readingPosition = {
+        image,
+        imageY: (visibleY - bounds.top) / bounds.height,
+        viewportY: visibleY / window.innerHeight,
+      };
+      aspect = bounds.width / bounds.height;
+      photo.src = image.currentSrc || image.src;
+      photo.alt = image.alt;
+      photo.style.aspectRatio = String(aspect);
+      viewer.showModal();
+      fit();
+      // A full-height overview can shrink long plans below their inline size.
+      // Start on the clicked detail; the percentage button still fits the whole image.
+      if (width < bounds.width) {
+        const focus = event.detail ? (event.clientY - bounds.top) / bounds.height : 0;
+        scale = Math.min(maxScale, Math.min(bounds.width * 1.5, stage.clientWidth - 24) / width);
+        y = (0.5 - focus) * height * scale;
+        render();
+      }
+    });
+    image.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        image.click();
+      }
+    });
+  });
+}

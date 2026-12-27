@@ -27,23 +27,20 @@ html[data-theme="dark"] {
   --c-bg: #fafafa;
   /* Body one step lighter than headings for hierarchy */
   --c-text: #2f3337;
-  --c-link: #000;
+  --c-link: #111417;
   --c-focus: #0969da;
-  --c-border: #ccc;
   --c-border-soft: #dfe2e5;
   --c-muted: #60646c;
   --c-muted-2: #686d76;
   --c-heading: #111417;
-  --c-hr: #ccc;
-  --c-panel: #f6f8fa;
-  --c-pre-bg: #f6f8fa;
+  --c-panel: #f1f3f5;
+  --c-pre-bg: #f1f3f5;
   --c-inline-code-bg: #eceef1;
   --c-quote-text: #60646c;
-  --c-quote-bg: #f6f8fa;
+  --c-quote-bg: #f1f3f5;
   --c-quote-border: #0969da;
   --c-toggle: #666;
   --c-toggle-hover-bg: rgba(127, 127, 127, 0.12);
-  --c-top-hover: #000;
   --c-footer-text: #6b7077;
   --c-code-text: #24292f;
   --c-selection-bg: rgba(9, 105, 218, 0.18);
@@ -76,23 +73,20 @@ html[data-theme="dark"] {
   --c-text: #e4e4e7;
   --c-link: #f2f2f2;
   --c-focus: #99d8ff;
-  --c-border: #2a2a2a;
   --c-border-soft: #373b3e;
   --c-muted: #bfbfbf;
   --c-muted-2: #999999;
   --c-heading: #fafafa;
-  --c-hr: #262626;
-  --c-panel: #1e1e1e;
+  --c-panel: #25282a;
   --c-pre-bg: #141617;
   --c-nav: #ccc;
   --c-link-line: #79b8ff;
-  --c-inline-code-bg: #1e1e1e;
+  --c-inline-code-bg: #2b2e30; /* must stay visible on --c-bg */
   --c-quote-text: #d9d9d9;
-  --c-quote-bg: #1e1e1e;
+  --c-quote-bg: #25282a;
   --c-quote-border: #4493f8;
   --c-toggle: #b2b2b2;
   --c-toggle-hover-bg: rgba(68, 147, 248, 0.12);
-  --c-top-hover: #4493f8;
   --c-footer-text: #b2b2b2;
   --c-code-text: #e5e7eb;
   --c-selection-bg: rgba(68, 147, 248, 0.22);
@@ -171,6 +165,8 @@ body,
 
 .container {
   max-width: 1100px;
+  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0 auto;
 }
 
@@ -217,7 +213,7 @@ a:focus-visible {
 .header .menu {
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--c-border);
+  border-top: 1px solid var(--c-border-soft);
   margin-top: 12px;
 }
 
@@ -228,6 +224,7 @@ a:focus-visible {
 }
 
 .header .menu .menu-item-link {
+  font-size: 19px;
   color: var(--c-nav, var(--c-muted));
 }
 
@@ -317,7 +314,7 @@ html[data-theme="dark"] .theme-toggle .theme-icon-sun {
   word-break: keep-all;      /* "构建轻量级" stays whole; break at spaces */
   overflow-wrap: anywhere;   /* ...unless a run is wider than the line */
   font-size: 30px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.35;
   color: var(--c-heading);
   margin: 20px 0 20px; /* breathing room below the nav */
@@ -331,7 +328,7 @@ html[data-theme="dark"] .theme-toggle .theme-icon-sun {
 
 @media screen and (min-width: 769px) {
   .post-single .article-title {
-    font-size: 32px;
+    font-size: 30px;
   }
 }
 
@@ -349,6 +346,97 @@ html[data-theme="dark"] .post img {
 
 html[data-theme="dark"] .post img:hover {
   filter: none;
+}
+
+.post-content img[aria-haspopup="dialog"] {
+  cursor: zoom-in;
+}
+
+.post-content img[aria-haspopup="dialog"]:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+/* Keep the scrollbar's space so the page does not shift behind the viewer. */
+html {
+  scrollbar-gutter: stable;
+}
+
+html:has(.image-viewer[open]) {
+  overflow: hidden;
+}
+
+.image-viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.image-viewer::backdrop {
+  background: rgb(0 0 0 / 82%);
+}
+
+.image-stage {
+  position: absolute;
+  inset: env(safe-area-inset-top) 0 calc(56px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.image-stage img {
+  flex: none;
+  background: white;
+}
+
+.image-controls {
+  position: absolute;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  background: #242628;
+  border: 1px solid #494b4e;
+  border-radius: 24px;
+}
+
+.image-controls button {
+  color: white;
+  background: transparent;
+  border: 0;
+  border-radius: 22px;
+  min-width: 44px;
+  height: 44px;
+  font: 24px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.image-controls button[title] {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  min-width: 68px;
+}
+
+.image-controls button:disabled {
+  color: #909499;
+  cursor: default;
+}
+
+.image-controls button:enabled:hover {
+  background: #424549;
 }
 
 .post table {
@@ -383,7 +471,7 @@ html[data-theme="dark"] .post img:hover {
 
 .post hr {
   margin: 1.5em 0;
-  border-color: var(--c-hr);
+  border-color: var(--c-border-soft);
 }
 
 .post .post-content {
@@ -391,7 +479,7 @@ html[data-theme="dark"] .post img:hover {
   overflow-wrap: anywhere;
   word-break: break-word;
   hyphens: auto;
-  font-size: 18px;
+  font-size: 17.5px;
   line-height: 1.9;
   letter-spacing: 0.02em; /* a touch of air between CJK glyphs */
   text-spacing-trim: trim-start; /* compress leading/adjacent full-width punctuation */
@@ -418,6 +506,7 @@ html[data-theme="dark"] .post img:hover {
 }
 
 .post .post-content h2 {
+  font-size: 24px;
   margin-top: 31.2px;
 }
 
@@ -428,20 +517,20 @@ html[data-theme="dark"] .post img:hover {
 }
 
 .post .post-content h4 {
-  font-size: 18px;
+  font-size: 18.5px;
   line-height: 1.5;
   margin: 1.5em 0 0.5em;
 }
 
 .post .post-content h5,
 .post .post-content h6 {
-  font-size: 17px;
+  font-size: 17.5px;
   line-height: 1.5;
   margin: 1.3em 0 0.4em;
 }
 
 .post .post-content h6 {
-  font-size: 16px;
+  font-size: 16.5px;
 }
 
 /* Inline code and code blocks */
@@ -537,7 +626,7 @@ html[data-theme="dark"] .post img:hover {
 .post .post-content pre {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 16px;
+  font-size: 15.5px;
   background: var(--c-pre-bg);
   padding: 1em 1.2em;
   line-height: 1.65;
@@ -753,7 +842,7 @@ html[data-theme="dark"] .post img:hover {
 }
 
 .post .toc li {
-  font-size: 17px; /* muted color keeps it secondary */
+  font-size: 16.5px; /* muted color keeps it secondary */
   line-height: 1.8;
 }
 
@@ -779,32 +868,6 @@ html[data-theme="dark"] .post img:hover {
   border: 0;
 }
 
-.post .post-footer {
-  line-height: 1;
-  min-height: 1em;
-  margin-top: 48px; /* clear end-of-article break */
-}
-
-.post .post-footer .top {
-  float: right;
-  color: var(--c-muted);
-}
-
-.post .post-footer .top:hover {
-  color: var(--c-top-hover);
-}
-
-/* Only the home list changes density. Keep long titles readable on phones. */
-@media screen and (min-width: 769px) {
-  .home-archive .post-archive .post-item .post-title {
-    font-size: 17px;
-  }
-
-  .archive.home-archive .post-archive .post-item .post-date {
-    font-size: 14px;
-  }
-}
-
 /* archive */
 .archive {
   padding: 8px 20px 0;
@@ -817,15 +880,11 @@ html[data-theme="dark"] .post img:hover {
 }
 
 .archive .post-archive .post-item {
-  margin: 10px 0;
+  margin: 13px 0;
   line-height: 1.5;
   display: flex;
   align-items: baseline;
   gap: 0.6em;
-}
-
-.home-archive .post-archive .post-item {
-  margin-block: 13px;
 }
 
 /* Fixed-width date column so titles line up (digits differ in width) */
@@ -856,8 +915,20 @@ html[data-theme="dark"] .post img:hover {
   text-decoration: underline;
 }
 
+/* Larger list text on desktop only, so long titles wrap less on phones. */
+@media screen and (min-width: 769px) {
+  .archive .post-archive .post-item .post-title {
+    font-size: 18px;
+  }
+
+  .archive .post-archive .post-item .post-date {
+    font-size: 14px;
+  }
+}
+
 /* paginator */
 .page-nav {
+  margin: 24px 0 32px;
   padding: 0 20px;
 }
 
@@ -880,6 +951,9 @@ html[data-theme="dark"] .post img:hover {
 
 /* footer */
 footer {
+  /* On short pages, slides down to the end of the full-height container. */
+  position: sticky;
+  top: 100vh;
   margin: 0.5em 20px 0 20px;
   border-top: 1px solid var(--c-border-soft);
   padding: 1em 0 1em 0;
@@ -895,13 +969,18 @@ footer a:hover {
   color: var(--c-link);
 }
 
+/* Pages without prev/next links still need room above the footer. */
+.post .post-content:last-child {
+  margin-bottom: 56px;
+}
+
 /* Prev / next post */
 .post-nav {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-  margin: 32px 0 8px;
-  padding-top: 20px;
+  margin: 56px 0 40px; /* clear end-of-article break */
+  padding-top: 24px;
   border-top: 1px solid var(--c-border-soft);
 }
 
@@ -980,6 +1059,7 @@ footer a:hover {
   }
 
   .post .post-content pre {
+    font-size: 14px;
     padding: 0.5em 1em;
   }
 
@@ -1011,12 +1091,16 @@ footer a:hover {
 
   .post-nav {
     grid-template-columns: 1fr;
-    margin: 28px 0 8px;
+    margin: 44px 0 32px;
   }
 
   .post-nav-next {
     grid-column: 1;
     text-align: left;
+  }
+
+  .post table {
+    font-size: 14px;
   }
 
   /* Let short labels fit while keeping prose columns readable. */
@@ -1074,7 +1158,26 @@ footer a:hover {
   }
 }
 
-/* Reserve space only when the copy control is mounted. */
+/* Reserve a row for the language label and copy button. */
 .post .post-content .code-tools + pre {
   padding-top: 36px;
+}
+
+/* Without a label, even out the padding and show the button on hover. */
+@media (hover: hover) {
+  .post .post-content .code-tools.is-plain + pre {
+    padding-top: 1em;
+  }
+
+  .post .code-tools.is-plain {
+    background: var(--c-pre-bg);
+    border-radius: 5px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .post :is(.highlight, .code-wrap):hover .code-tools.is-plain,
+  .post .code-tools.is-plain:focus-within {
+    opacity: 1;
+  }
 }

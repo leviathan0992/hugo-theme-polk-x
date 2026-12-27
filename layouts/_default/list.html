@@ -1,6 +1,6 @@
 {{ define "main" }}
   {{ partial "header.html" . }}
-  <section class="archive{{ if .IsHome }} home-archive{{ end }}">
+  <section class="archive">
     {{ if not .IsHome }}<h1 class="archive-title">{{ .Title }}</h1>{{ end }}
     <ul class="post-archive">
       {{- $p := .Paginator -}}
