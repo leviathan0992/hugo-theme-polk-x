@@ -317,7 +317,7 @@ html[data-theme="dark"] .theme-toggle .theme-icon-sun {
   font-weight: 500;
   line-height: 1.35;
   color: var(--c-heading);
-  margin: 20px 0 20px; /* breathing room below the nav */
+  margin: 36px 0 20px; /* sits closer to its article than to the nav */
 }
 
 /* post */
@@ -328,7 +328,11 @@ html[data-theme="dark"] .theme-toggle .theme-icon-sun {
 
 @media screen and (min-width: 769px) {
   .post-single .article-title {
-    font-size: 30px;
+    font-size: 28px;
+  }
+
+  .post.post-single .post-content h2 {
+    font-size: 22px;
   }
 }
 
@@ -507,7 +511,7 @@ html:has(.image-viewer[open]) {
 
 .post .post-content h2 {
   font-size: 24px;
-  margin-top: 31.2px;
+  margin-top: 48px; /* chapters break wider than h3 sections (28px) */
 }
 
 .post .post-content h3 {
@@ -910,6 +914,10 @@ html:has(.image-viewer[open]) {
   text-decoration-thickness: 1px;
 }
 
+html[data-theme="dark"] .archive .post-archive .post-item .post-title {
+  color: #eaeaea;
+}
+
 /* Underline instead of border so hovering never shifts the layout */
 .archive .post-archive .post-item .post-title:hover {
   text-decoration: underline;
@@ -917,8 +925,12 @@ html:has(.image-viewer[open]) {
 
 /* Larger list text on desktop only, so long titles wrap less on phones. */
 @media screen and (min-width: 769px) {
-  .archive .post-archive .post-item .post-title {
+  .header .menu .menu-item-link {
     font-size: 18px;
+  }
+
+  .archive .post-archive .post-item .post-title {
+    font-size: 17px;
   }
 
   .archive .post-archive .post-item .post-date {
@@ -1115,13 +1127,17 @@ footer a:hover {
 
   .article-title {
     font-size: 24px;
-    margin-top: 16px;
+    margin-top: 24px;
   }
 
   /* Keep section headings below the article title on small screens */
   .post .post-content h1,
   .post .post-content h2 {
     font-size: 20px;
+  }
+
+  .post .post-content h2 {
+    margin-top: 40px;
   }
 
   .post .post-content h3 {
