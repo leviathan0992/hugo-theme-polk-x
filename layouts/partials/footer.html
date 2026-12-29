@@ -1,3 +1,8 @@
+{{- $year := now.Format "2006" -}}
+{{- with .Site.Params.since -}}
+  {{- $since := printf "%v" . -}}
+  {{- if ne $since $year }}{{ $year = printf "%s–%s" $since $year }}{{ end -}}
+{{- end -}}
 <footer>
-  © 2018–{{ now.Format "2006" }} {{ .Site.Params.author | default .Site.Title }}
+  © {{ $year }} {{ .Site.Params.author | default .Site.Title }}
 </footer>

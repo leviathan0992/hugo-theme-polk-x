@@ -1,4 +1,4 @@
-{{- $pages := first 20 (where .Site.RegularPages "Section" "posts").ByDate.Reverse -}}
+{{- $pages := first 20 (where .Site.RegularPages "Section" "in" (partial "home-sections.html" .)).ByDate.Reverse -}}
 {{- $updated := now -}}
 {{- /* Control characters are invalid in XML 1.0, even when escaped. */ -}}
 {{- $invalid := `[\x00-\x08\x0B\x0C\x0E-\x1F\x{FFFE}\x{FFFF}]` -}}

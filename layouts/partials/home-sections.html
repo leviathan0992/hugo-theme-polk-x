@@ -1,0 +1,5 @@
+{{- /* Sections listed on the home page and in the feed. This is a separate parameter because
+       Hugo fills in an unset mainSections with the largest section, which may not be posts. */ -}}
+{{- $sections := .Site.Params.homeSections | default "posts" -}}
+{{- if not (reflect.IsSlice $sections) }}{{ $sections = slice $sections }}{{ end -}}
+{{- return $sections -}}

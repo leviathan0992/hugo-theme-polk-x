@@ -1146,7 +1146,8 @@ footer {
 }
 
 @media screen and (max-width: 374px) {
-  .header .menu {
+  /* Longer menus wrap, so line the rows up in columns. */
+  .header .menu:has(> :nth-child(5)) {
     display: grid;
     grid-template-columns: repeat(4, auto);
   }

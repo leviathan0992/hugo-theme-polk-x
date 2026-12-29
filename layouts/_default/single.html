@@ -1,6 +1,9 @@
-{{/* Fallback single template for non-post content (e.g. standalone pages).
-     Shares the post classes so content styles and scripts apply here too. */}}
+{{/* Articles in the home page sections share the post layout; other pages, such as
+     standalone ones, get the same content styles without its navigation. */}}
 {{ define "content" }}
+  {{- if in (partial "home-sections.html" .) .Section }}
+  {{ partial "article.html" . }}
+  {{- else }}
   <article class="post post-single">
     <div class="post-title">
       <h1 class="article-title">{{ .Title }}</h1>
@@ -9,4 +12,5 @@
       {{ .Content }}
     </div>
   </article>
+  {{- end }}
 {{ end }}
