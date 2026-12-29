@@ -76,6 +76,7 @@ git submodule update --remote themes/polk-x
 | `keywords` | — | 页面的 `keywords` 元信息，支持字符串或列表。文章设置了 `tags` 时，优先使用文章标签。 |
 | `homeSections` | `["posts"]` | 首页和 Atom 订阅收录的栏目，例如 `["blog", "notes"]`。 |
 | `since` | — | 页脚版权的起始年份，例如 `2018`。不设置时只显示当前年份。 |
+| `themeCredit` | `true` | 在页脚显示主题链接，设为 `false` 可隐藏。 |
 | `separator` | `-` | 页面标题与站点名称之间的分隔符。 |
 | `author` | 站点 `title` | Atom 订阅中的作者名称。 |
 | `favicon` | — | 站点图标路径，例如放在 `static/` 下的 `/favicon.png`。 |

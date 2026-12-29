@@ -965,6 +965,17 @@ footer {
   color: var(--c-footer-text);
 }
 
+footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+footer a:hover {
+  color: var(--c-link);
+}
+
 /* Pages without prev/next links still need room above the footer. */
 .post .post-content:last-child {
   margin-bottom: 56px;
