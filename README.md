@@ -160,6 +160,8 @@ outputFormats:
 | `layouts/_default/single.html` | 独立页面 |
 | `layouts/partials/` | 页头、页眉、页脚、分页、文章目录 |
 
+覆盖页面模板时，定义 `content` 块即可沿用主题的页头和页脚。需要自行控制页头和页脚时，定义 `main` 块。
+
 主题没有内置评论系统。需要评论时，覆盖 `layouts/posts/single.html` 即可。
 
 ## 来源和许可

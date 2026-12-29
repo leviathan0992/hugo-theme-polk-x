@@ -38,7 +38,10 @@
       {{- /* first substantial paragraph, skipping headings and version lists */ -}}
       {{- range findRE `(?s)<p>.*?</p>` .Content -}}
         {{- $t := . | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
-        {{- if and (not $desc) (gt (strings.RuneCount $t) 40) -}}{{- $desc = truncate 120 $t -}}{{- end -}}
+        {{- if gt (strings.RuneCount $t) 40 -}}
+          {{- $desc = truncate 120 $t -}}
+          {{- break -}}
+        {{- end -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}
@@ -76,23 +79,20 @@
   {{- end }}
   <meta name="twitter:card" content="summary">
 
-  {{- with .Site.Params.favicon -}}
-    {{- $href := . -}}
-    {{- $url := urls.Parse . -}}
-    {{- if not (or $url.Scheme $url.Host) -}}
-      {{- $href = strings.TrimPrefix "/" . | relURL -}}
-    {{- end -}}
+  {{- range $key := slice "favicon" "rss" -}}
+    {{- with index $.Site.Params $key -}}
+      {{- $href := . -}}
+      {{- $url := urls.Parse . -}}
+      {{- if not (or $url.Scheme $url.Host) -}}
+        {{- $href = strings.TrimPrefix "/" . | relURL -}}
+      {{- end -}}
+      {{- if eq $key "favicon" -}}
   <link rel="icon" type="image/png" href="{{ $href }}">
   <link rel="apple-touch-icon" href="{{ $href }}">
-  {{- end -}}
-
-  {{- with .Site.Params.rss -}}
-    {{- $href := . -}}
-    {{- $url := urls.Parse . -}}
-    {{- if not (or $url.Scheme $url.Host) -}}
-      {{- $href = strings.TrimPrefix "/" . | relURL -}}
-    {{- end -}}
+      {{- else -}}
   <link rel="alternate" href="{{ $href }}" title="{{ $.Site.Title }}" type="application/atom+xml">
+      {{- end -}}
+    {{- end -}}
   {{- end -}}
 
   {{- $css := resources.Get "css/style.css" | minify | fingerprint }}

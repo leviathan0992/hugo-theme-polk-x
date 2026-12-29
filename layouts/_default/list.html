@@ -1,5 +1,4 @@
-{{ define "main" }}
-  {{ partial "header.html" . }}
+{{ define "content" }}
   <section class="archive">
     {{ if not .IsHome }}<h1 class="archive-title">{{ .Title }}</h1>{{ end }}
     <ul class="post-archive">
@@ -13,5 +12,4 @@
     </ul>
   </section>
   {{ partial "paginator.html" $p }}
-  {{ partial "footer.html" . }}
 {{ end }}
