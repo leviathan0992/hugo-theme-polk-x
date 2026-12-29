@@ -338,6 +338,15 @@ html[data-theme="dark"] .theme-toggle .theme-icon-sun {
   height: auto; /* keep aspect ratio when width/height attributes are set */
 }
 
+.post :is(video, iframe) {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.post video {
+  height: auto;
+}
+
 /* Tone down bright (mostly white-background) images on dark pages */
 html[data-theme="dark"] .post img {
   filter: brightness(0.85);
@@ -797,6 +806,7 @@ html:has(.image-viewer[open]) {
   margin: 4px 0 0;
   padding: 2px 0 2px 16px;
   border-left: 2px solid var(--c-border-soft);
+  overflow-wrap: anywhere; /* long identifiers in headings */
 }
 
 .post .toc-box :is(ul, ol) {

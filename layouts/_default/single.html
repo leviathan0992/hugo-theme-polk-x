@@ -6,7 +6,7 @@
   {{- else }}
   <article class="post post-single">
     <div class="post-title">
-      <h1 class="article-title">{{ .Title }}</h1>
+      <h1 class="article-title">{{ partial "title.html" . }}</h1>
     </div>
     <div class="post-content">
       {{ .Content }}

@@ -2,7 +2,7 @@
 
 一个简洁、注重排版的 [Hugo](https://gohugo.io/) 博客主题。
 
-在线演示：[leviathan.vip](https://leviathan.vip/)
+在线演示：[www.leviathan.vip](https://www.leviathan.vip/)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="demo-dark.png">
@@ -193,7 +193,7 @@ outputFormats:
     rel: "alternate"
 ```
 
-订阅文件生成于 `public/atom.xml`，所有页面的 `<head>` 均包含订阅链接。订阅收录最近发布的 20 篇文章，更新时间取自文章头部的 `lastmod`，未设置时使用发布日期。
+订阅文件生成于 `public/atom.xml`，所有页面的 `<head>` 均包含订阅链接。订阅收录最近发布的 20 篇文章，不包含未设置日期的文章，更新时间取自文章头部的 `lastmod`，未设置时使用发布日期。
 
 ## 自定义
 

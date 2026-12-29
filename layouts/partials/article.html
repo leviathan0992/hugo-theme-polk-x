@@ -1,7 +1,7 @@
 {{- /* Article with table of contents and previous/next links. */ -}}
 <article class="post post-single">
   <div class="post-title">
-    <h1 class="article-title">{{ .Title }}</h1>
+    <h1 class="article-title">{{ partial "title.html" . }}</h1>
   </div>
 
   {{/* 文章目录 */}}
@@ -18,13 +18,13 @@
     {{- with .PrevInSection }}
     <a class="post-nav-item post-nav-prev" href="{{ .RelPermalink }}" rel="prev">
       <span class="post-nav-label">上一篇</span>
-      <span class="post-nav-title">{{ .Title }}</span>
+      <span class="post-nav-title">{{ partial "title.html" . }}</span>
     </a>
     {{- end }}
     {{- with .NextInSection }}
     <a class="post-nav-item post-nav-next" href="{{ .RelPermalink }}" rel="next">
       <span class="post-nav-label">下一篇</span>
-      <span class="post-nav-title">{{ .Title }}</span>
+      <span class="post-nav-title">{{ partial "title.html" . }}</span>
     </a>
     {{- end }}
   </nav>

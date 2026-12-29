@@ -1,13 +1,28 @@
 <head>
   <meta charset="UTF-8">
 
+  {{- $canonical := .Permalink -}}
+  {{- $pageLabel := "" -}}
+  {{- if in (slice "home" "section" "term") .Kind -}}
+    {{- /* Initialize once here so the list and canonical use the same page. */ -}}
+    {{- $pages := .Pages -}}
+    {{- if .IsHome }}{{ $pages = where .Site.RegularPages "Section" "in" (partial "home-sections.html" .) }}{{ end -}}
+    {{- $pager := .Paginate $pages.ByDate.Reverse -}}
+    {{- if gt $pager.PageNumber 1 -}}
+      {{- $canonical = $pager.URL | absURL -}}
+      {{- $pageLabel = printf "第 %d 页" $pager.PageNumber -}}
+    {{- end -}}
+  {{- end -}}
+
   {{- $separator := printf " %s " (.Site.Params.separator | default "-") -}}
-  {{- $title := .Site.Title -}}
-  {{- if and .IsHome (.Site.Params.subtitle) -}}
+  {{- $pageTitle := cond .IsHome .Site.Title (partial "title.html" .) -}}
+  {{- with $pageLabel }}{{ $pageTitle = printf "%s%s%s" $pageTitle $separator . }}{{ end -}}
+  {{- $title := $pageTitle | default .Site.Title -}}
+  {{- if and .IsHome .Site.Params.subtitle (not $pageLabel) -}}
     {{- $title = printf "%s%s%s" $title $separator .Site.Params.subtitle -}}
   {{- end -}}
-  {{- if and (not .IsHome) .Title -}}
-    {{- $title = printf "%s%s%s" .Title $separator .Site.Title -}}
+  {{- if and (not .IsHome) $pageTitle -}}
+    {{- $title = printf "%s%s%s" $pageTitle $separator .Site.Title -}}
   {{- end -}}
   {{- if eq .Kind "404" -}}
     {{- $title = printf "页面不存在%s%s" $separator .Site.Title -}}
@@ -43,19 +58,11 @@
   {{- with $desc }}
   <meta name="description" content="{{ . }}">
   {{- end }}
-  {{- $canonical := .Permalink -}}
-  {{- if in (slice "home" "section" "term") .Kind -}}
-    {{- /* Initialize once here so the list and canonical use the same page. */ -}}
-    {{- $pages := .Pages -}}
-    {{- if .IsHome }}{{ $pages = where .Site.RegularPages "Section" "in" (partial "home-sections.html" .) }}{{ end -}}
-    {{- $pager := .Paginate $pages.ByDate.Reverse -}}
-    {{- if gt $pager.PageNumber 1 }}{{ $canonical = $pager.URL | absURL }}{{ end -}}
-  {{- end }}
   <link rel="canonical" href="{{ $canonical }}">
 
   {{- /* Open Graph / Twitter: titled link cards when shared */}}
   <meta property="og:site_name" content="{{ .Site.Title }}">
-  <meta property="og:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }}{{ end }}">
+  <meta property="og:title" content="{{ $pageTitle }}">
   <meta property="og:url" content="{{ $canonical }}">
   {{- /* Open Graph uses language_TERRITORY. Skip an unspecified region. */ -}}
   {{- $language := partial "locale.html" . -}}
@@ -67,7 +74,9 @@
   {{- end }}
   {{- if and .IsPage (in (partial "home-sections.html" .) .Section) }}
   <meta property="og:type" content="article">
+  {{- if not .Date.IsZero }}
   <meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
+  {{- end }}
   {{- else }}
   <meta property="og:type" content="website">
   {{- end }}

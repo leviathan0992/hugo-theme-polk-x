@@ -1,4 +1,6 @@
-{{- $pages := first 20 (where .Site.RegularPages "Section" "in" (partial "home-sections.html" .)).ByDate.Reverse -}}
+{{- /* Atom requires a date for every entry, so undated posts are left out. */ -}}
+{{- $pages := where .Site.RegularPages "Section" "in" (partial "home-sections.html" .) -}}
+{{- $pages = first 20 (where $pages "Date.IsZero" false).ByDate.Reverse -}}
 {{- $updated := now -}}
 {{- /* Control characters are invalid in XML 1.0, even when escaped. */ -}}
 {{- $invalid := `[\x00-\x08\x0B\x0C\x0E-\x1F\x{FFFE}\x{FFFF}]` -}}
@@ -23,7 +25,7 @@
 
   {{- range $pages -}}
   <entry>
-    <title>{{ .Title | replaceRE $invalid "" | html }}</title>
+    <title>{{ partial "title.html" . | replaceRE $invalid "" | html }}</title>
     <link href="{{ .Permalink }}" />
     <id>{{ .Permalink }}</id>
     <updated>{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}</updated>
