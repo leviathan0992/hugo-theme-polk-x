@@ -1,11 +1,14 @@
 <!DOCTYPE html>
-<html lang="{{ .Site.LanguageCode | default .Site.Language.Lang | default "en" }}">
+<html lang="{{ partial "locale.html" . }}">
   {{ partial "head.html" . }}
   <body>
     <div class="container">
       {{ block "main" . }}
+        <a class="skip-link" href="#main-content">跳到正文</a>
         {{ partial "header.html" . }}
-        {{ block "content" . }}{{ end }}
+        <main id="main-content" tabindex="-1">
+          {{ block "content" . }}{{ end }}
+        </main>
         {{ partial "footer.html" . }}
       {{ end }}
     </div>

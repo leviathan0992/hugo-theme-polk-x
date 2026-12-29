@@ -3,8 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const button = document.getElementById('theme-toggle');
   const updateToggle = () => {
     if (!button) return;
-    button.setAttribute('aria-pressed', String(dataset.theme === 'dark'));
-    button.setAttribute('aria-label', `Theme: ${dataset.theme} (click to switch)`);
+    button.setAttribute('aria-label', dataset.theme === 'dark' ? '切换到浅色主题' : '切换到深色主题');
   };
 
   if (button) {

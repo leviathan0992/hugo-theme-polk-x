@@ -64,7 +64,7 @@
   <meta property="og:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }}{{ end }}">
   <meta property="og:url" content="{{ $canonical }}">
   {{- /* Open Graph uses language_TERRITORY. Skip an unspecified region. */ -}}
-  {{- $language := .Site.LanguageCode | default .Site.Language.Lang -}}
+  {{- $language := partial "locale.html" . -}}
   {{- range findRESubmatch `(?i)^([a-z]{2,3})(?:[-_][a-z]{4})?[-_]([a-z]{2})(?:-|$)` $language }}
   <meta property="og:locale" content="{{ lower (index . 1) }}_{{ upper (index . 2) }}">
   {{- end }}

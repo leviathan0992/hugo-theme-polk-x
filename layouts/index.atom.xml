@@ -1,5 +1,12 @@
 {{- $pages := first 20 (where .Site.RegularPages "Section" "posts").ByDate.Reverse -}}
 {{- $updated := now -}}
+{{- /* Control characters are invalid in XML 1.0, even when escaped. */ -}}
+{{- $invalid := `[\x00-\x08\x0B\x0C\x0E-\x1F\x{FFFE}\x{FFFF}]` -}}
+{{- /* Feed readers don't resolve root-relative URLs reliably, so make them absolute. */ -}}
+{{- $base := urls.Parse .Site.BaseURL -}}
+{{- $origin := "${1}/${2}" -}}
+{{- if $base.Host }}{{ $origin = printf "${1}%s://%s/${2}" $base.Scheme $base.Host }}{{ end -}}
+{{- $rootURL := `(<[^>]*\s(?:src|href|poster)=["'])/([^/])` -}}
 {{- if gt (len $pages) 0 -}}
   {{- $updated = (index $pages.ByLastmod.Reverse 0).Lastmod -}}
 {{- end -}}
@@ -16,12 +23,12 @@
 
   {{- range $pages -}}
   <entry>
-    <title>{{ .Title | html }}</title>
+    <title>{{ .Title | replaceRE $invalid "" | html }}</title>
     <link href="{{ .Permalink }}" />
     <id>{{ .Permalink }}</id>
     <updated>{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}</updated>
-    <summary type="html"><![CDATA[{{ .Summary | safeHTML }}]]></summary>
-    <content type="html"><![CDATA[{{ .Content | safeHTML }}]]></content>
+    <summary type="html" xml:base="{{ .Permalink }}">{{ .Summary | replaceRE $invalid "" | replaceRE $rootURL $origin | html }}</summary>
+    <content type="html" xml:base="{{ .Permalink }}">{{ .Content | replaceRE $invalid "" | replaceRE $rootURL $origin | html }}</content>
   </entry>
   {{- end -}}
 </feed>

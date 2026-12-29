@@ -1,15 +1,24 @@
 {{- $p := . -}}
 {{- if and $p (gt $p.TotalPages 1) -}}
-  <nav class="page-nav">
+  {{- /* First, last and the pages around the current one. A gap always hides at least two pages. */ -}}
+  {{- $total := $p.TotalPages -}}
+  {{- $from := sub $p.PageNumber 1 -}}
+  {{- $to := add $p.PageNumber 1 -}}
+  {{- if le $from 3 }}{{ $from = 1 }}{{ end -}}
+  {{- if ge $to (sub $total 2) }}{{ $to = $total }}{{ end -}}
+  <nav class="page-nav" aria-label="分页">
     {{- if $p.HasPrev -}}
       <a class="prev" href="{{ $p.Prev.URL }}">上一页</a>
     {{- end -}}
 
     {{- range $p.Pagers -}}
-      {{- if eq .PageNumber $p.PageNumber -}}
-        <span class="page-number current">{{ .PageNumber }}</span>
-      {{- else -}}
-        <a class="page-number" href="{{ .URL }}">{{ .PageNumber }}</a>
+      {{- $n := .PageNumber -}}
+      {{- if eq $n $p.PageNumber -}}
+        <span class="page-number current" aria-current="page">{{ $n }}</span>
+      {{- else if or (eq $n 1) (eq $n $total) (and (ge $n $from) (le $n $to)) -}}
+        <a class="page-number" href="{{ .URL }}">{{ $n }}</a>
+      {{- else if or (eq $n 2) (eq $n (sub $total 1)) -}}
+        <span class="page-number" aria-hidden="true">…</span>
       {{- end -}}
     {{- end -}}
 

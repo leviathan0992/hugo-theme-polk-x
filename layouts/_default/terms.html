@@ -1,5 +1,6 @@
 {{ define "content" }}
   <section class="archive">
+    <h1 class="archive-title">{{ .Title }}</h1>
     <ul class="post-archive">
       {{- range .Data.Terms.Alphabetical -}}
         <li class="post-item">

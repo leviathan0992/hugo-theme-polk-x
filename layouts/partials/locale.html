@@ -1,0 +1,8 @@
+{{- /* Site locale, e.g. zh-CN. Hugo 0.158 replaced Site.LanguageCode with Language.Locale. */ -}}
+{{- $locale := "" -}}
+{{- if ge hugo.Version "0.158.0" -}}
+  {{- $locale = .Site.Language.Locale -}}
+{{- else -}}
+  {{- $locale = .Site.LanguageCode | default .Site.Language.Lang -}}
+{{- end -}}
+{{- return ($locale | default "en") -}}

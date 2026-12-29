@@ -179,6 +179,25 @@ a:focus-visible {
   line-height: 1.5em;
 }
 
+/* Keyboard users can jump past the navigation; hidden until focused. */
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  padding: 4px 12px;
+  background: var(--c-bg);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+main:focus {
+  outline: none;
+}
+
 /* header */
 .header {
   margin-bottom: -0.5em;
@@ -900,7 +919,10 @@ html[data-theme="dark"] .archive .post-archive .post-item .post-title {
 
 /* paginator */
 .page-nav {
-  margin: 24px 0 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 14px 0 22px; /* plus 10px of link padding above and below */
   padding: 0 20px;
 }
 
@@ -910,7 +932,7 @@ html[data-theme="dark"] .archive .post-archive .post-item .post-title {
 }
 
 .page-nav .next {
-  float: right;
+  margin-left: auto;
 }
 
 .page-nav a {
@@ -1043,6 +1065,11 @@ footer {
   .header,
   .page-nav {
     padding: 0 10px;
+  }
+
+  .page-nav .prev,
+  .page-nav .page-number {
+    padding-right: 14px;
   }
 
   .archive {

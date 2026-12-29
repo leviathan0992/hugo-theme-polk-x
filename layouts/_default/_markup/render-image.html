@@ -1,11 +1,29 @@
-{{- /* Markdown images: lazy-load, and give local raster images their intrinsic
-       size so the page doesn't jump while they load. */ -}}
+{{- /* Markdown images: lazy-load, resolve page-bundle and site-root paths, and give
+       local raster images their intrinsic size so the page doesn't jump. */ -}}
 {{- $src := .Destination -}}
+{{- $url := urls.Parse $src -}}
+{{- $raster := findRE `(?i)\.(png|jpe?g|gif|webp)$` $url.Path -}}
 {{- $w := 0 -}}{{- $h := 0 -}}
-{{- if and (hasPrefix $src "/") (findRE `(?i)\.(png|jpe?g|gif|webp)$` $src) -}}
-  {{- $file := printf "static%s" $src -}}
-  {{- if fileExists $file -}}
-    {{- with imageConfig $file -}}{{- $w = .Width -}}{{- $h = .Height -}}{{- end -}}
+{{- if and $url.Path (not (or $url.Scheme $url.Host)) -}}
+  {{- $suffix := "" -}}
+  {{- with $url.RawQuery }}{{ $suffix = printf "?%s" . }}{{ end -}}
+  {{- with $url.Fragment }}{{ $suffix = printf "%s#%s" $suffix . }}{{ end -}}
+  {{- if hasPrefix $url.Path "/" -}}
+    {{- /* Paths that already include the baseURL path are left as written. */ -}}
+    {{- $base := (urls.Parse .Page.Site.BaseURL).Path | default "/" -}}
+    {{- $path := strings.TrimPrefix $base $url.Path -}}
+    {{- if not (hasPrefix $url.Path $base) -}}
+      {{- $src = strings.TrimPrefix "/" $src | relURL -}}
+    {{- end -}}
+    {{- $file := printf "static/%s" (strings.TrimPrefix "/" $path) -}}
+    {{- if and $raster (fileExists $file) -}}
+      {{- with imageConfig $file -}}{{- $w = .Width -}}{{- $h = .Height -}}{{- end -}}
+    {{- end -}}
+  {{- else -}}
+    {{- with .Page.Resources.Get (strings.TrimPrefix "./" $url.Path) -}}
+      {{- $src = printf "%s%s" .RelPermalink $suffix -}}
+      {{- if $raster }}{{ $w = .Width }}{{ $h = .Height }}{{ end -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 <img src="{{ $src | safeURL }}" alt="{{ .Text }}"
