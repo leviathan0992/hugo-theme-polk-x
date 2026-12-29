@@ -968,12 +968,14 @@ footer {
 footer a {
   color: inherit;
   text-decoration: underline;
+  text-decoration-color: var(--c-border-soft); /* as quiet as the rule above */
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 
 footer a:hover {
   color: var(--c-link);
+  text-decoration-color: currentColor;
 }
 
 /* Pages without prev/next links still need room above the footer. */
