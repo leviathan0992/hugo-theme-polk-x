@@ -1,7 +1,7 @@
 {{- $pages := first 20 (where .Site.RegularPages "Section" "posts").ByDate.Reverse -}}
 {{- $updated := now -}}
 {{- if gt (len $pages) 0 -}}
-  {{- $updated = (index $pages 0).Date -}}
+  {{- $updated = (index $pages.ByLastmod.Reverse 0).Lastmod -}}
 {{- end -}}
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
@@ -19,7 +19,7 @@
     <title>{{ .Title | html }}</title>
     <link href="{{ .Permalink }}" />
     <id>{{ .Permalink }}</id>
-    <updated>{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}</updated>
+    <updated>{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}</updated>
     <summary type="html"><![CDATA[{{ .Summary | safeHTML }}]]></summary>
     <content type="html"><![CDATA[{{ .Content | safeHTML }}]]></content>
   </entry>

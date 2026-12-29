@@ -1,6 +1,6 @@
 <header class="header">
   <div class="blog-title">
-    <a href="{{ "/" | relLangURL }}" class="logo">{{ .Site.Title }}</a>
+    <a href="{{ .Site.Home.RelPermalink }}" class="logo">{{ .Site.Title }}</a>
     {{- with .Site.Params.subtitle }}
     <div class="subtitle">{{ . }}</div>
     {{- end }}

@@ -60,7 +60,11 @@
   <meta property="og:site_name" content="{{ .Site.Title }}">
   <meta property="og:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }}{{ end }}">
   <meta property="og:url" content="{{ $canonical }}">
-  <meta property="og:locale" content="zh_CN">
+  {{- /* Open Graph uses language_TERRITORY. Skip an unspecified region. */ -}}
+  {{- $language := .Site.LanguageCode | default .Site.Language.Lang -}}
+  {{- range findRESubmatch `(?i)^([a-z]{2,3})(?:[-_][a-z]{4})?[-_]([a-z]{2})(?:-|$)` $language }}
+  <meta property="og:locale" content="{{ lower (index . 1) }}_{{ upper (index . 2) }}">
+  {{- end }}
   {{- with $desc }}
   <meta property="og:description" content="{{ . }}">
   {{- end }}

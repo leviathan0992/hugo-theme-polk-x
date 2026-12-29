@@ -1,7 +1,2 @@
-{{- /* Use Hugo's native highlight output format: <div class="highlight"><pre class="chroma"><code>...</code></pre></div> */ -}}
-{{- $lang := .Type | default "" -}}
-{{- $opts := dict "lineNos" false "noClasses" false -}}
-{{- $html := transform.Highlight .Inner $lang $opts -}}
-{{- $html | safeHTML -}}
-
-
+{{- /* Keep theme colors while honoring Hugo and per-block highlight options. */ -}}
+{{- (transform.HighlightCodeBlock . (dict "noClasses" false)).Wrapped -}}

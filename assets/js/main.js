@@ -68,7 +68,9 @@ document.addEventListener('DOMContentLoaded', () => {
     ['shell', 'Shell'], ['bash', 'Bash'], ['clojure', 'Clojure'], ['python', 'Python'],
   ]);
   document.querySelectorAll('.post .highlight, .post .code-wrap').forEach((block) => {
-    const code = block.querySelector('pre code') || block.querySelector('pre');
+    // Chroma puts table line numbers in a separate first column.
+    const code = block.querySelector('.lntd:last-child code') ||
+      block.querySelector('pre code') || block.querySelector('pre');
     if (!code) return;
     const tools = document.createElement('div');
     tools.className = 'code-tools';
@@ -96,7 +98,13 @@ document.addEventListener('DOMContentLoaded', () => {
     button.addEventListener('click', async () => {
       clearTimeout(timer);
       try {
-        await copyText(code.textContent.replace(/\n$/, ''));
+        // Inline line numbers are siblings of the actual source spans.
+        let source = code;
+        if (code.querySelector('.ln')) {
+          source = code.cloneNode(true);
+          source.querySelectorAll('.ln').forEach(number => number.remove());
+        }
+        await copyText(source.textContent.replace(/\n$/, ''));
         status.textContent = '已复制';
       } catch {
         status.textContent = '复制失败';

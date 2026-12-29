@@ -87,7 +87,7 @@ taxonomies:
 markup:
   highlight:
     noClasses: false
-    lineNumbers: false
+    lineNos: false
 
 params:
   subtitle: "记录代码与生活"
@@ -140,6 +140,8 @@ outputFormats:
 ```
 
 订阅文件生成在 `public/atom.xml`，每个页面的 `<head>` 中都会带上订阅链接。
+订阅保留按发布日期倒序排列的最近 20 篇文章。修改旧文时，请在文章头部更新 `lastmod`。
+每篇文章使用 Hugo 的 `.Lastmod`，默认回落到发布日期。订阅源取这些文章中最新的修改时间。
 
 ## 自定义
 

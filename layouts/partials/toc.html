@@ -1,25 +1,4 @@
-{{- /*
-Convert Hugo's default TOC structure to match theme CSS classes:
-- top list: .toc
-- nested list: .toc-child
-
-Hugo provides .TableOfContents as:
-<nav id="TableOfContents"><ul>...</ul></nav>
-We rewrite it to:
-<ol class="toc">...</ol> (top)
-<ol class="toc-child">...</ol> (nested)
-*/ -}}
-
 {{- $toc := .TableOfContents -}}
-{{- if and $toc (ne $toc "") (not (in $toc "<nav id=\"TableOfContents\"></nav>")) -}}
-  {{- $out := $toc -}}
-  {{- $out = replaceRE "<nav id=\"TableOfContents\">\\s*<ul>" "<ol class=\"toc\">" $out -}}
-  {{- $out = replaceRE "</ul>\\s*</nav>" "</ol>" $out -}}
-  {{- $out = replace $out "<ul>" "<ol class=\"toc-child\">" -}}
-  {{- $out = replace $out "</ul>" "</ol>" -}}
-  <nav class="toc-box" aria-label="目录">
-    {{ $out | safeHTML }}
-  </nav>
+{{- if in $toc "<li>" -}}
+  {{ replace $toc "<nav " `<nav class="toc-box" aria-label="目录" ` | safeHTML }}
 {{- end -}}
-
-

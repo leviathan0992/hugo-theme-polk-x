@@ -443,7 +443,7 @@ html:has(.image-viewer[open]) {
   background: #424549;
 }
 
-.post table {
+.post table:not(.lntable) {
   border-collapse: collapse;
   border-spacing: 0;
   /* Scroll wide tables instead of breaking words mid-way */
@@ -455,20 +455,20 @@ html:has(.image-viewer[open]) {
   margin-bottom: 14.4px;
 }
 
-.post table td,
-.post table th {
+.post table:not(.lntable) td,
+.post table:not(.lntable) th {
   padding: 7px 14px;
   border: 1px solid var(--c-border-soft);
   overflow-wrap: normal;
   word-break: normal;
 }
 
-.post table :is(td, th) code {
+.post table:not(.lntable) :is(td, th) code {
   font-size: 0.9375em;
   white-space: nowrap;
 }
 
-.post table th {
+.post table:not(.lntable) th {
   background: var(--c-panel);
   font-weight: 600;
 }
@@ -627,7 +627,7 @@ html:has(.image-viewer[open]) {
   margin: 14.4px 0;
 }
 
-.post .post-content pre {
+.post .post-content :is(pre, div.chroma) {
   margin: 0;
   font-family: var(--font-mono);
   font-size: 15.5px;
@@ -639,9 +639,31 @@ html:has(.image-viewer[open]) {
   border: 1px solid var(--c-border-soft);
 }
 
-.chroma .lntd:first-child,
-.chroma .ln {
-  display: none !important;
+/* With table line numbers the outer Chroma div owns the frame and scroll. */
+.post .lntable {
+  border-spacing: 0;
+}
+
+.post .lntd {
+  padding: 0;
+  vertical-align: top;
+}
+
+.post .post-content td.lntd pre {
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  font-size: inherit;
+}
+
+.post .chroma :is(.ln, .lnt) {
+  color: var(--c-muted);
+  margin-right: 1em;
+  user-select: none;
+}
+
+.post .highlight .chroma .line.hl {
+  background: var(--c-selection-bg);
 }
 
 .post pre code {
@@ -834,27 +856,33 @@ html:has(.image-viewer[open]) {
   border-left: 2px solid var(--c-border-soft);
 }
 
-.post .toc,
-.post .toc-child {
-  list-style: none;
+.post .toc-box :is(ul, ol) {
   margin: 0;
   padding: 0;
 }
 
-.post .toc-child {
+.post .toc-box ul {
+  list-style: none;
+}
+
+.post .toc-box li > ul {
   padding-left: 1.2em;
 }
 
-.post .toc li {
+.post .toc-box ol {
+  padding-left: 1.6em;
+}
+
+.post .toc-box li {
   font-size: 16.5px; /* muted color keeps it secondary */
   line-height: 1.8;
 }
 
-.post .toc a {
+.post .toc-box a {
   color: var(--c-muted);
 }
 
-.post .toc a:hover {
+.post .toc-box a:hover {
   color: var(--c-heading);
 }
 
@@ -1066,11 +1094,11 @@ footer a:hover {
     line-height: 1.8;
   }
 
-  .post .toc li {
+  .post .toc-box li {
     font-size: 15px;
   }
 
-  .post .post-content pre {
+  .post .post-content :is(pre, div.chroma) {
     font-size: 14px;
     padding: 0.5em 1em;
   }
@@ -1111,17 +1139,17 @@ footer a:hover {
     text-align: left;
   }
 
-  .post table {
+  .post table:not(.lntable) {
     font-size: 14px;
   }
 
   /* Let short labels fit while keeping prose columns readable. */
-  .post table :is(td, th) {
+  .post table:not(.lntable) :is(td, th) {
     min-width: 6em;
     padding-inline: 10px;
   }
 
-  .post table :is(td, th):first-child {
+  .post table:not(.lntable) :is(td, th):first-child {
     min-width: 3em;
   }
 
@@ -1175,13 +1203,13 @@ footer a:hover {
 }
 
 /* Reserve a row for the language label and copy button. */
-.post .post-content .code-tools + pre {
+.post .post-content .code-tools + :is(pre, div.chroma) {
   padding-top: 36px;
 }
 
 /* Without a label, even out the padding and show the button on hover. */
 @media (hover: hover) {
-  .post .post-content .code-tools.is-plain + pre {
+  .post .post-content .code-tools.is-plain + :is(pre, div.chroma) {
     padding-top: 1em;
   }
 
